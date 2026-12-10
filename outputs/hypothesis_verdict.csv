@@ -1,0 +1,9 @@
+hypothesis,scenario,metric,threshold,mean_30_seeds,range_min_across_30_seeds,range_max_across_30_seeds,ci95_of_mean_low,ci95_of_mean_high,verdict,note
+H1,low,"mean O2C days saved (AS-IS minus TO-BE, same paid orders)",>= 2.0,0.811719,0.653811,1.04671,0.77327,0.850167,FAIL,"context only, not pre-registered"
+H3,low,share of auto-approved orders later found to have an exception,<= 0.01,0.0313037,0.0221477,0.0475867,0.0294488,0.0331586,FAIL,"context only, not pre-registered; AS-IS rate for the same auto-approved orders 3.13% (identical by construction); AS-IS rate across all rule-eligible orders 3.67%"
+H1,medium,"mean O2C days saved (AS-IS minus TO-BE, same paid orders)",>= 2.0,0.841257,0.639118,1.10385,0.800642,0.881871,FAIL,pre-registered
+H3,medium,share of auto-approved orders later found to have an exception,<= 0.01,0.0241086,0.0155405,0.0371134,0.0223224,0.0258947,FAIL,pre-registered; AS-IS rate for the same auto-approved orders 2.41% (identical by construction); AS-IS rate across all rule-eligible orders 3.67%
+H1,high,"mean O2C days saved (AS-IS minus TO-BE, same paid orders)",>= 2.0,0.867742,0.668503,1.11383,0.826868,0.908616,FAIL,"context only, not pre-registered"
+H3,high,share of auto-approved orders later found to have an exception,<= 0.01,0.0165049,0.0094086,0.0284327,0.0149448,0.018065,FAIL,"context only, not pre-registered; AS-IS rate for the same auto-approved orders 1.65% (identical by construction); AS-IS rate across all rule-eligible orders 3.67%"
+H2,medium,AS-IS approval days minus largest other controllable stage,> 0,-4.3097,-5.302,-2.94686,-4.54133,-4.07808,FAIL,largest controllable stage in AS-IS: late (5.27 d); approval 0.96 d; approval largest in 0 of 30 seeds; recommend late first
+RECOMMENDATION,medium,section 9 rule,H1 and H3 pass = Pilot,,,,,,Do not pilot,The verdict follows from our assumptions; it is not evidence about a real company.

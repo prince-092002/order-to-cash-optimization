@@ -1,0 +1,4 @@
+scenario,days_saved_to_cash,annual_order_value_usd,one_time_cash_freed_usd,annual_financing_saving_usd,approver_touch_hours_asis,approver_touch_hours_tobe,approver_touch_hours_change,label
+low,0.811719,6.48625e+06,14427.7,1009.94,2137.7,976.114,-1161.59,ILLUSTRATIVE: The verdict follows from our assumptions; it is not evidence about a real company.
+medium,0.841257,6.48625e+06,14952.3,1046.66,2137.7,1001.11,-1136.6,ILLUSTRATIVE: The verdict follows from our assumptions; it is not evidence about a real company.
+high,0.867742,6.48625e+06,15423.7,1079.66,2137.7,1027,-1110.71,ILLUSTRATIVE: The verdict follows from our assumptions; it is not evidence about a real company.

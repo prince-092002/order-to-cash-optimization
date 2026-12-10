@@ -1,0 +1,7 @@
+.claude/
+CLAUDE.md
+_archive/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/o2c.db

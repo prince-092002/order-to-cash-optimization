@@ -1,0 +1,62 @@
+table dim_date
+	lineageTag: d78de3dc-f9f1-57c3-b7f2-b9a7a05b78ca
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: c401cb47-4679-5091-8eb8-007cbf9cfe65
+		summarizeBy: none
+		sourceColumn: date_key
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		lineageTag: e9aed12b-2535-597e-b747-5330d5f6dac4
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		lineageTag: 6151deb8-0252-55ad-8cf7-9359e5c77a87
+		summarizeBy: none
+		sourceColumn: month
+
+	column weekday_num
+		dataType: int64
+		lineageTag: c4330e0b-088c-5844-86e9-8d60a6f99fef
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column is_working_day
+		dataType: int64
+		lineageTag: 21e2973e-3f02-5308-bcb8-7fe0e1660416
+		summarizeBy: none
+		sourceColumn: is_working_day
+
+	column YearMonth = FORMAT ( dim_date[date_key], "yyyy-MM" )
+		dataType: string
+		lineageTag: 79ab2aed-6bd9-519f-8a94-41c58c2d0990
+		summarizeBy: none
+		sortByColumn: YearMonthSort
+
+	column YearMonthSort = dim_date[year] * 100 + dim_date[month]
+		dataType: int64
+		lineageTag: 400220a1-02a4-5979-9c32-df6f714b1fbf
+		summarizeBy: none
+
+	partition dim_date = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				Typed = Table.TransformColumnTypes(Blanks, {
+					{"date_key", type date}, {"year", Int64.Type}, {"month", Int64.Type},
+					{"weekday_num", Int64.Type}, {"is_working_day", Int64.Type}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

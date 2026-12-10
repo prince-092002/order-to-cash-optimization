@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "order_to_cash"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d6acc3e5-4d5b-5f64-b9ed-65f37b26ce7d"
+  }
+}

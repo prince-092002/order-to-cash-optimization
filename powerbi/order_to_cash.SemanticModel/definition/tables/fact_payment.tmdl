@@ -1,0 +1,62 @@
+table fact_payment
+	lineageTag: 397c7e2b-047b-5503-ae8a-c65b22236165
+
+	column payment_id
+		dataType: string
+		lineageTag: 837e3593-c8e2-5460-adee-f231a0b21ef3
+		summarizeBy: none
+		sourceColumn: payment_id
+
+	column invoice_id
+		dataType: string
+		lineageTag: d2fc3f8a-b7c5-5ce9-97d1-59d07f972a17
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+	column order_id
+		dataType: string
+		lineageTag: f85d30cb-d7f4-55d7-a67c-bec852ea4d20
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column payment_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0457eb74-1085-524f-9d8b-509f7c957fc6
+		summarizeBy: none
+		sourceColumn: payment_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column amount
+		dataType: double
+		lineageTag: 684075a8-3b77-584d-a2c5-c74e1310e772
+		summarizeBy: none
+		sourceColumn: amount
+
+	column payment_run
+		dataType: string
+		lineageTag: d8e0375a-49cd-566d-8881-c5834cb4d429
+		summarizeBy: none
+		sourceColumn: payment_run
+
+	column days_late
+		dataType: double
+		lineageTag: aceeb2da-cf92-59c8-a6ea-d0e28eb8e4a5
+		summarizeBy: none
+		sourceColumn: days_late
+
+	partition fact_payment = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\fact_payment.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				Typed = Table.TransformColumnTypes(Blanks, {
+					{"payment_id", type text}, {"invoice_id", type text}, {"order_id", type text},
+					{"payment_ts", type datetime}, {"amount", type number}, {"payment_run", type text},
+					{"days_late", type number}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

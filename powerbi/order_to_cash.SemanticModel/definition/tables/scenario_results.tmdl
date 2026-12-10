@@ -1,0 +1,252 @@
+table scenario_results
+	lineageTag: 0611492f-e1b7-570c-9ab1-5b66849dcf46
+
+	column seed
+		dataType: int64
+		lineageTag: 2b4b5068-e469-53fe-83b7-8dd6b014d368
+		summarizeBy: none
+		sourceColumn: seed
+
+	column scenario
+		dataType: string
+		lineageTag: f56c3143-1c64-5cab-a614-dde94c4c776c
+		summarizeBy: none
+		sourceColumn: scenario
+		sortByColumn: ScenarioOrder
+
+	column n_pop
+		dataType: int64
+		lineageTag: f803077c-adcf-5434-9a42-856d3b9c8c90
+		summarizeBy: none
+		sourceColumn: n_pop
+
+	column o2c_asis
+		dataType: double
+		lineageTag: 16a91644-0b77-536b-a557-63025c0c0cfd
+		summarizeBy: none
+		sourceColumn: o2c_asis
+
+	column o2c_tobe
+		dataType: double
+		lineageTag: a7a92a51-78a5-5af0-b414-939f63818613
+		summarizeBy: none
+		sourceColumn: o2c_tobe
+
+	column h1_days_saved
+		dataType: double
+		lineageTag: 9e3b9a7b-9c4e-508b-bed0-fb9dccffbd9e
+		summarizeBy: none
+		sourceColumn: h1_days_saved
+
+	column auto_share
+		dataType: double
+		lineageTag: 1d2134ba-be96-5fc8-be13-ccf3958f372e
+		summarizeBy: none
+		sourceColumn: auto_share
+
+	column h3_rate
+		dataType: double
+		lineageTag: ab87e852-8668-5ebb-85d6-91189ce9a06b
+		summarizeBy: none
+		sourceColumn: h3_rate
+
+	column n_auto
+		dataType: int64
+		lineageTag: 758223f6-6a65-5a74-a941-f574ef7cfc99
+		summarizeBy: none
+		sourceColumn: n_auto
+
+	column n_auto_later_exc
+		dataType: int64
+		lineageTag: 29b1ce9b-86dc-593f-80d9-de77ab34a1ae
+		summarizeBy: none
+		sourceColumn: n_auto_later_exc
+
+	column tobe_kpi05
+		dataType: double
+		lineageTag: a39b4611-558b-5e1c-a825-df22de241680
+		summarizeBy: none
+		sourceColumn: tobe_kpi05
+
+	column asis_approval
+		dataType: double
+		lineageTag: 62a5d83a-2b10-59af-9def-f98e797913e8
+		summarizeBy: none
+		sourceColumn: asis_approval
+
+	column asis_fulfilment
+		dataType: double
+		lineageTag: 0c4a089d-f8a9-5ac0-84c1-e6bb02417eea
+		summarizeBy: none
+		sourceColumn: asis_fulfilment
+
+	column asis_invoicing
+		dataType: double
+		lineageTag: a632eafd-2817-52d1-b512-a15cb12aa9c1
+		summarizeBy: none
+		sourceColumn: asis_invoicing
+
+	column asis_late
+		dataType: double
+		lineageTag: e554b417-30ce-5e3e-b648-d0cae227ac7f
+		summarizeBy: none
+		sourceColumn: asis_late
+
+	column ScenarioOrder
+		dataType: int64
+		lineageTag: 69ea34ee-cf44-5d18-b0b8-02630dfa9958
+		summarizeBy: none
+		sourceColumn: ScenarioOrder
+
+	column ScenarioLabel = SWITCH ( scenario_results[scenario], "low", "Low", "medium", "Medium (the test)", "high", "High" )
+		dataType: string
+		lineageTag: 937d5d97-289d-50b3-aa03-fd1621c7bbb7
+		summarizeBy: none
+		sortByColumn: ScenarioOrder
+
+	measure 'H1 Threshold Days' = 2.0
+		formatString: 0.00
+		lineageTag: db80dc08-8231-5111-b33e-aa53f594ed0f
+
+	measure 'H3 Threshold Rate' = 0.01
+		formatString: 0.0%
+		lineageTag: 46009677-6fc2-53db-a12b-800ce61ee4f2
+
+	measure 'H1 Days Saved (30-seed mean)' = AVERAGE ( scenario_results[h1_days_saved] )
+		formatString: 0.00
+		lineageTag: 6207e27f-d7ba-5684-9a84-0c9fbefedd64
+
+	measure 'H1 Days Saved (seed 1)' = CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), scenario_results[seed] = 1 )
+		formatString: 0.00
+		lineageTag: 33a96a07-42b5-544c-881f-92b3e3e7994c
+
+	measure 'H3 Missed-exception Rate (30-seed mean)' = AVERAGE ( scenario_results[h3_rate] )
+		formatString: 0.0%
+		lineageTag: ef84b048-5f69-5a9e-990c-1a6ca80cc9a2
+
+	measure 'H3 Missed-exception Rate (seed 1)' = CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), scenario_results[seed] = 1 )
+		formatString: 0.0%
+		lineageTag: 389c196d-3e60-5973-ad3b-b2972be9fbb7
+
+	measure 'Auto-approved Share TO-BE (30-seed mean)' = AVERAGE ( scenario_results[auto_share] )
+		formatString: 0.0%
+		lineageTag: e8d016b0-f2f9-5002-af11-9740543ed2b8
+
+	measure 'H1 Result' = IF ( [H1 Days Saved (30-seed mean)] >= [H1 Threshold Days], "PASS", "FAIL" )
+		lineageTag: d0ac4718-8f1c-527f-899c-c04d621dc404
+
+	measure 'H3 Result' = IF ( [H3 Missed-exception Rate (30-seed mean)] <= [H3 Threshold Rate], "PASS", "FAIL" )
+		lineageTag: 5de58cf8-a993-5d3e-a0c2-d809eb3064ed
+
+	measure 'Verdict Text' =
+			VAR h1 =
+				CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR h3 =
+				CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR a =
+				CALCULATE ( AVERAGE ( scenario_results[asis_approval] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR f =
+				CALCULATE ( AVERAGE ( scenario_results[asis_fulfilment] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR i =
+				CALCULATE ( AVERAGE ( scenario_results[asis_invoicing] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR l =
+				CALCULATE ( AVERAGE ( scenario_results[asis_late] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR topdays = MAX ( MAX ( a, f ), MAX ( i, l ) )
+			VAR topstage =
+				SWITCH ( TRUE (), topdays = a, "Approval", topdays = f, "Fulfilment", topdays = i, "Invoicing", "Late payment" )
+			VAR h1ok = h1 >= [H1 Threshold Days]
+			VAR h3ok = h3 <= [H3 Threshold Rate]
+			VAR rec =
+				SWITCH ( TRUE (), h1ok && h3ok, "Pilot", NOT h3ok, "Do not pilot", "Do not prioritise" )
+			RETURN
+				"H1 " & IF ( h1ok, "PASS", "FAIL" ) & ": the medium scenario cuts " & FORMAT ( h1, "0.00" )
+					& " days against the 2.0 needed. H3 " & IF ( h3ok, "PASS", "FAIL" ) & ": "
+					& FORMAT ( h3, "0.0%" ) & " of auto-approved orders later prove to be exceptions against a 1.0% limit. H2 "
+					& IF ( topstage = "Approval", "PASS", "FAIL" ) & ": the largest controllable stage is " & topstage
+					& " (" & FORMAT ( topdays, "0.00" ) & " days); approval is " & FORMAT ( a, "0.00" )
+					& " days. Recommendation: " & rec & "."
+					& IF ( topstage = "Approval", "", " Work on " & LOWER ( topstage ) & " first." )
+		lineageTag: 92c6993d-3b09-53c1-a4ac-240b0c14175c
+
+	measure 'H1 Result Color' = IF ( [H1 Result] = "PASS", "#007A5A", "#B42318" )
+		lineageTag: e8b0c014-f36b-5843-ac2f-050b77f22acf
+
+	measure 'H3 Result Color' = IF ( [H3 Result] = "PASS", "#007A5A", "#B42318" )
+		lineageTag: 2976352a-518e-5e9f-a57c-562b33146671
+
+	measure 'Verdict Headline' =
+			VAR h1 =
+				CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR h3 =
+				CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR a =
+				CALCULATE ( AVERAGE ( scenario_results[asis_approval] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR f =
+				CALCULATE ( AVERAGE ( scenario_results[asis_fulfilment] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR i =
+				CALCULATE ( AVERAGE ( scenario_results[asis_invoicing] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR l =
+				CALCULATE ( AVERAGE ( scenario_results[asis_late] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR topdays = MAX ( MAX ( a, f ), MAX ( i, l ) )
+			VAR topstage =
+				SWITCH ( TRUE (), topdays = a, "Approval", topdays = f, "Fulfilment", topdays = i, "Invoicing", "Late payment" )
+			VAR h1ok = h1 >= [H1 Threshold Days]
+			VAR h3ok = h3 <= [H3 Threshold Rate]
+			RETURN
+				SWITCH ( TRUE (), h1ok && h3ok, "Pilot the rule.", NOT h3ok, "Do not pilot the rule.", "Do not prioritise the rule." )
+					& IF ( topstage = "Approval", "", " Fix " & LOWER ( topstage ) & " first." )
+		lineageTag: 38a25dc8-2494-5f77-aae6-065c017a0b7d
+
+	measure 'Verdict Speed Line' =
+			VAR h1 =
+				CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			RETURN
+				"The medium scenario saves " & FORMAT ( h1, "0.00" ) & " days against the 2.0 needed: "
+					& IF ( h1 >= [H1 Threshold Days], "PASS", "FAIL" ) & "."
+		lineageTag: 8b397dd7-ab8e-5401-ba7a-c2eeee284dcf
+
+	measure 'Verdict Safety Line' =
+			VAR h3 =
+				CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			RETURN
+				FORMAT ( h3, "0.0%" ) & " of auto-approved orders later prove to be exceptions, against a 1.0% limit: "
+					& IF ( h3 <= [H3 Threshold Rate], "PASS", "FAIL" ) & "."
+		lineageTag: aef133e5-6d27-5f58-919c-901c178b2e6c
+
+	measure 'Verdict Stage Line' =
+			VAR a =
+				CALCULATE ( AVERAGE ( scenario_results[asis_approval] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR f =
+				CALCULATE ( AVERAGE ( scenario_results[asis_fulfilment] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR i =
+				CALCULATE ( AVERAGE ( scenario_results[asis_invoicing] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR l =
+				CALCULATE ( AVERAGE ( scenario_results[asis_late] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
+			VAR topdays = MAX ( MAX ( a, f ), MAX ( i, l ) )
+			VAR topstage =
+				SWITCH ( TRUE (), topdays = a, "Approval", topdays = f, "Fulfilment", topdays = i, "Invoicing", "Late payment" )
+			RETURN
+				"The largest controllable stage is " & LOWER ( topstage ) & " at " & FORMAT ( topdays, "0.00" )
+					& " days; approval is " & FORMAT ( a, "0.00" ) & " days: " & IF ( topstage = "Approval", "PASS", "FAIL" ) & "."
+		lineageTag: 57b376f6-8d6a-5a32-8242-35edc43cd40b
+
+	partition scenario_results = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\scenario_results.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				Typed = Table.TransformColumnTypes(Blanks, {
+					{"seed", Int64.Type}, {"scenario", type text}, {"n_pop", Int64.Type},
+					{"o2c_asis", type number}, {"o2c_tobe", type number}, {"h1_days_saved", type number},
+					{"auto_share", type number}, {"h3_rate", type number},
+					{"n_auto", Int64.Type}, {"n_auto_later_exc", Int64.Type}, {"tobe_kpi05", type number},
+					{"asis_approval", type number}, {"asis_fulfilment", type number},
+					{"asis_invoicing", type number}, {"asis_late", type number}}, "en-US"),
+				TobeOnly = Table.SelectRows(Typed, each [scenario] <> "asis"),
+				WithOrder = Table.AddColumn(TobeOnly, "ScenarioOrder", each if [scenario] = "low" then 1 else if [scenario] = "medium" then 2 else 3, Int64.Type)  // sort key: low, medium, high
+			in
+				WithOrder
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,6 @@
+stage,controllable,mean_days_30_seeds,range_min_across_30_seeds,range_max_across_30_seeds,mean_days_h2_population,basis
+approval,True,0.960328,0.79665,1.28035,0.96031,"AS-IS, orders paid at the as-of date, rejected duplicates excluded; h2 population = paid in both states (medium)"
+fulfilment,True,2.36528,2.25251,2.47293,2.36531,"AS-IS, orders paid at the as-of date, rejected duplicates excluded; h2 population = paid in both states (medium)"
+invoicing,True,2.77197,2.69302,2.87191,2.772,"AS-IS, orders paid at the as-of date, rejected duplicates excluded; h2 population = paid in both states (medium)"
+terms,False,34.5338,30.5002,39.6763,34.5338,"AS-IS, orders paid at the as-of date, rejected duplicates excluded; h2 population = paid in both states (medium)"
+late,True,5.27,3.98037,6.26592,5.27001,"AS-IS, orders paid at the as-of date, rejected duplicates excluded; h2 population = paid in both states (medium)"

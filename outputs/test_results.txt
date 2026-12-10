@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.2, pytest-9.1.1, pluggy-1.6.0
+plugins: anyio-4.13.0
+collected 68 items
+
+tests\test_metrics.py .................                                  [ 25%]
+tests\test_rule.py ................                                      [ 48%]
+tests\test_sla_scenarios.py .................                            [ 73%]
+tests\test_traceability.py .                                             [ 75%]
+tests\test_uat.py .................                                      [100%]
+
+============================= 68 passed in 9.53s ==============================

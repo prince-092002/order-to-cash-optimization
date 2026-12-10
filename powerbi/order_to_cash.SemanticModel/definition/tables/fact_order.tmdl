@@ -1,0 +1,301 @@
+table fact_order
+	lineageTag: 296aa6f3-f301-5e16-824c-2f52be4b2aad
+
+	column order_id
+		dataType: string
+		lineageTag: f85d30cb-d7f4-55d7-a67c-bec852ea4d20
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: 7ef355e7-29eb-55e4-b5da-c3e9bb0a340b
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 213f7464-3f4c-5e8a-b333-e2bd60c249ef
+		summarizeBy: none
+		sourceColumn: order_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1a7996e7-89ab-5f7e-9601-dd4595387a5a
+		summarizeBy: none
+		sourceColumn: order_date
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_value
+		dataType: double
+		lineageTag: c2b43fb0-8efb-5bf5-a560-9f985fd47b3e
+		summarizeBy: none
+		sourceColumn: order_value
+
+	column credit_missing
+		dataType: int64
+		lineageTag: db610094-8061-50e8-8983-b07e3c1361ff
+		summarizeBy: none
+		sourceColumn: credit_missing
+
+	column entry_flag
+		dataType: int64
+		lineageTag: d7b393d1-1998-5134-b16b-a3d7e42576e8
+		summarizeBy: none
+		sourceColumn: entry_flag
+
+	column is_duplicate
+		dataType: int64
+		lineageTag: 767e2739-56e2-5dae-b47c-209f411fc93c
+		summarizeBy: none
+		sourceColumn: is_duplicate
+
+	column first_decision_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 69395c58-8e31-5f2b-85c1-ffedd38bd26a
+		summarizeBy: none
+		sourceColumn: first_decision_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column approved_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: dcf01b90-151a-5bb6-908d-87155a9b00e6
+		summarizeBy: none
+		sourceColumn: approved_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column is_rejected
+		dataType: int64
+		lineageTag: 8cd1e2c3-7345-5dc6-ab9b-e118eee16cab
+		summarizeBy: none
+		sourceColumn: is_rejected
+
+	column shipped_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: cbd484ad-85e7-564b-8266-4ea29faa5c65
+		summarizeBy: none
+		sourceColumn: shipped_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column invoice_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 352fa347-4712-56d9-9ac2-d834ca59dd98
+		summarizeBy: none
+		sourceColumn: invoice_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column due_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a5fae7ed-863e-500f-bf18-ffb443ae8513
+		summarizeBy: none
+		sourceColumn: due_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column paid_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ad93d87c-6657-5917-9f57-2783dcc3d1fc
+		summarizeBy: none
+		sourceColumn: paid_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column invoice_corrected
+		dataType: int64
+		lineageTag: 145ae121-dd82-56d0-b231-26676f2d4a4d
+		summarizeBy: none
+		sourceColumn: invoice_corrected
+
+	column has_later_exception
+		dataType: int64
+		lineageTag: b3009634-f764-5e47-8f36-e2384786dea8
+		summarizeBy: none
+		sourceColumn: has_later_exception
+
+	column sla_deadline_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4f328e3c-991a-542b-b52c-b84c77f63785
+		summarizeBy: none
+		sourceColumn: sla_deadline_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column rule_eligible
+		dataType: int64
+		lineageTag: 2901f3ae-d787-5af6-b949-e062b641285a
+		summarizeBy: none
+		sourceColumn: rule_eligible
+
+	column is_paid
+		dataType: int64
+		lineageTag: f3d465d2-f355-5f8e-bd0f-a4baff87fef8
+		summarizeBy: none
+		sourceColumn: is_paid
+
+	column approval_days
+		dataType: double
+		lineageTag: 0c421659-9e38-536a-badd-2f69e9925d00
+		summarizeBy: none
+		sourceColumn: approval_days
+
+	column fulfilment_days
+		dataType: double
+		lineageTag: 4f886022-f40a-5a78-975b-42a1018ba591
+		summarizeBy: none
+		sourceColumn: fulfilment_days
+
+	column invoicing_days
+		dataType: double
+		lineageTag: 0e8883cc-e9db-5c99-840e-e32a6d0e0452
+		summarizeBy: none
+		sourceColumn: invoicing_days
+
+	column terms_days
+		dataType: double
+		lineageTag: 53475a11-e672-5eda-9afc-0020e82a679b
+		summarizeBy: none
+		sourceColumn: terms_days
+
+	column late_days
+		dataType: double
+		lineageTag: 9b460ef8-4c94-551e-bbca-c474ac24f341
+		summarizeBy: none
+		sourceColumn: late_days
+
+	column o2c_days
+		dataType: double
+		lineageTag: cd38cb73-8643-59c2-b30f-4530e5b847a1
+		summarizeBy: none
+		sourceColumn: o2c_days
+
+	column auto_approved
+		dataType: int64
+		lineageTag: 2a205911-fd51-544a-a255-82f8d1b90b9e
+		summarizeBy: none
+		sourceColumn: auto_approved
+
+	column SlaBreach =
+			IF (
+				ISBLANK ( fact_order[first_decision_ts] ) || fact_order[first_decision_ts] > fact_order[sla_deadline_ts],
+				1,
+				0
+			)
+		dataType: int64
+		lineageTag: a639c7e0-ffc9-5d7b-aa40-deb7beb02689
+		summarizeBy: none
+
+	measure 'Orders Received' = COUNTROWS ( fact_order )
+		formatString: #,0
+		lineageTag: 9b418eb0-70be-5b32-8741-09dae409ab55
+
+	measure 'Paid Orders in KPI Population' = CALCULATE ( COUNTROWS ( fact_order ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: #,0
+		lineageTag: 3b5d8d66-bee7-5cfc-b20e-406a7f2f5bfa
+
+	measure 'KPI-01 Mean O2C Days' = CALCULATE ( AVERAGE ( fact_order[o2c_days] ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: 0.00
+		lineageTag: 3d353fb8-c6e8-5d85-a571-2519cc81d0c7
+
+	measure 'Mean Approval Days' = CALCULATE ( AVERAGE ( fact_order[approval_days] ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: 0.00
+		lineageTag: e8aaed53-fbf3-52cd-8671-f30fd7069e6b
+
+	measure 'Mean Fulfilment Days' = CALCULATE ( AVERAGE ( fact_order[fulfilment_days] ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: 0.00
+		lineageTag: 4ab5a093-6f64-5665-9869-9331da6c928f
+
+	measure 'Mean Invoicing Days' = CALCULATE ( AVERAGE ( fact_order[invoicing_days] ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: 0.00
+		lineageTag: bfa1f961-0058-56f6-9373-12cb2333bda9
+
+	measure 'Mean Terms Days' = CALCULATE ( AVERAGE ( fact_order[terms_days] ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: 0.00
+		lineageTag: 34793a82-93c5-5689-9174-c2930b91534d
+
+	measure 'Mean Late Payment Days' = CALCULATE ( AVERAGE ( fact_order[late_days] ), fact_order[is_paid] = 1, fact_order[is_rejected] = 0 )
+		formatString: 0.00
+		lineageTag: 28bbb1c1-03b7-5312-ad4b-70e3e2b3c515
+
+	measure 'Mean Days per Stage' =
+			SWITCH (
+				SELECTEDVALUE ( Stage[Stage] ),
+				"Approval", [Mean Approval Days],
+				"Fulfilment", [Mean Fulfilment Days],
+				"Invoicing", [Mean Invoicing Days],
+				"Contractual terms", [Mean Terms Days],
+				"Late payment (signed)", [Mean Late Payment Days]
+			)
+		formatString: 0.00
+		lineageTag: d13586a6-5e8d-5409-b012-f519f8650341
+
+	measure 'Bottleneck Stage' =
+			VAR t =
+				ADDCOLUMNS ( FILTER ( ALL ( Stage ), Stage[Controllable] = 1 ), "@days", [Mean Days per Stage] )
+			RETURN
+				MAXX ( TOPN ( 1, t, [@days], DESC ), Stage[Stage] )
+		lineageTag: f60bdcb3-7800-5a9e-85fb-ac5237431553
+
+	measure 'Bottleneck Label' =
+			VAR t =
+				ADDCOLUMNS ( FILTER ( ALL ( Stage ), Stage[Controllable] = 1 ), "@days", [Mean Days per Stage] )
+			RETURN
+				"Bottleneck: " & SUBSTITUTE ( [Bottleneck Stage], " (signed)", "" ) & ", "
+					& FORMAT ( MAXX ( t, [@days] ), "0.00" ) & " days"
+		lineageTag: 6302ffa6-329b-54e5-9340-b41811054c30
+
+	measure 'Stage Flag' = IF ( SELECTEDVALUE ( Stage[Stage] ) = [Bottleneck Stage], "BOTTLENECK", "" )
+		lineageTag: 38dffe4e-b28e-5e8c-99c6-2ae88b154738
+
+	measure 'KPI-03 Auto-approved Share' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_order ), fact_order[auto_approved] = 1 ), COUNTROWS ( fact_order ) )
+		formatString: 0.0%
+		lineageTag: d27715f9-dcd3-58f4-b511-935fa79a2dea
+
+	measure 'KPI-03x Rule-eligible Share' = AVERAGE ( fact_order[rule_eligible] )
+		formatString: 0.0%
+		lineageTag: 560957a3-11e8-517a-bd71-9c2a4d6fa66d
+
+	measure 'KPI-04 Missed-exception Rate' =
+			DIVIDE (
+				CALCULATE ( COUNTROWS ( fact_order ), fact_order[auto_approved] = 1, fact_order[has_later_exception] = 1 ),
+				CALCULATE ( COUNTROWS ( fact_order ), fact_order[auto_approved] = 1 )
+			)
+		formatString: 0.0%
+		lineageTag: f22edc23-329e-5de6-a041-343cc12a4260
+
+	measure 'KPI-04x Later-exception Rate (rule-eligible)' = CALCULATE ( AVERAGE ( fact_order[has_later_exception] ), fact_order[rule_eligible] = 1 )
+		formatString: 0.0%
+		lineageTag: 33b055eb-69f3-5592-948b-7fbea287fc6e
+
+	measure 'KPI-05 SLA Breach Rate' = AVERAGE ( fact_order[SlaBreach] )
+		formatString: 0.0%
+		lineageTag: 32b66130-44aa-5d8f-8b6c-bd609e9540d1
+
+	partition fact_order = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\fact_order.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				Typed = Table.TransformColumnTypes(Blanks, {
+					{"order_id", type text}, {"customer_id", type text},
+					{"order_ts", type datetime}, {"order_date", type date}, {"order_value", type number},
+					{"credit_missing", Int64.Type}, {"entry_flag", Int64.Type}, {"is_duplicate", Int64.Type},
+					{"first_decision_ts", type datetime}, {"approved_ts", type datetime}, {"is_rejected", Int64.Type},
+					{"shipped_ts", type datetime}, {"invoice_ts", type datetime}, {"due_ts", type datetime}, {"paid_ts", type datetime},
+					{"invoice_corrected", Int64.Type}, {"has_later_exception", Int64.Type}, {"sla_deadline_ts", type datetime},
+					{"rule_eligible", Int64.Type}, {"is_paid", Int64.Type},
+					{"approval_days", type number}, {"fulfilment_days", type number}, {"invoicing_days", type number},
+					{"terms_days", type number}, {"late_days", type number}, {"o2c_days", type number},
+					{"auto_approved", Int64.Type}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

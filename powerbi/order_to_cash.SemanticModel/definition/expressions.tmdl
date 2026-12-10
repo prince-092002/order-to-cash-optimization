@@ -1,0 +1,3 @@
+expression FolderPath = "C:\o2c_powerbi\data\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: f3ab47a7-1a05-52d0-bea1-827218bbcddc
+	annotation PBI_ResultType = Text

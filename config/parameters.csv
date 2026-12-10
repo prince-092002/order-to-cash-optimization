@@ -1,0 +1,120 @@
+name,scenario,value,unit,tag,rationale
+as_of_date,all,2026-11-30,date,assumption,End of the 12-month window; events on or after the next day are not yet recorded
+order_window_start,all,2025-12-01,date,assumption,Start of 12 months of orders ending at the as-of date
+calendar_epoch,all,2025-11-03,date,assumption,A Monday before the window; origin of the working-hours clock (technical)
+seed_first,all,1,seed,assumption,Seeds 1-30 are used for the 30-seed averages
+seed_last,all,30,seed,assumption,Seeds 1-30 are used for the 30-seed averages
+published_seed,all,1,seed,assumption,Seed 1 is the published dataset in data/raw
+mess_seed_offset,all,1000,seed,assumption,Messiness uses its own random stream so it never changes the underlying truth
+n_orders,all,2500,orders,assumption,Roughly 2500 orders over 12 months (about 10 per working day) for a mid-size distributor
+n_customers,all,120,customers,assumption,About 120 customers as briefed
+customer_weight_sigma,all,0.9,lognormal sigma,assumption,A few large accounts order often; most order rarely (typical B2B skew)
+customer_credit_limit_median,all,25000,USD,assumption,Typical wholesale open-account limit; only used as a display field
+customer_credit_limit_sigma,all,0.8,lognormal sigma,assumption,Spread of credit limits across customers
+segments,all,Plumbing;HVAC;Electrical;General contractor,list,assumption,Illustrative wholesale customer mix
+regions,all,IL;IN;WI,list,assumption,Chicago-area distributor ships to nearby states
+region_weights,all,0.80;0.12;0.08,share,assumption,Mostly Illinois
+terms_values,all,15;30;45;60,days,assumption,Common wholesale payment terms
+terms_weights,all,0.10;0.55;0.25;0.10,share,assumption,Net 30 is the norm; mean terms about 35 days
+payment_runs,all,weekly_fri;twice_monthly;monthly_end,list,assumption,Customer AP payment-run calendars: every Friday; 15th and month end; month end only
+payment_run_weights,all,0.45;0.40;0.15,share,assumption,Most pay weekly or twice a month; a minority pay monthly
+cust_lateness_mean,all,-3,days,assumption,Customers aim to pay just before the due date; run-day snapping then pushes many payments past it
+cust_lateness_sd,all,5,days,assumption,Customers differ: some habitually early and some habitually late
+cust_lateness_min,all,-5,days,assumption,Floor on a customer's habitual lateness
+cust_lateness_max,all,20,days,assumption,Cap on a customer's habitual lateness
+pay_noise_sd,all,4,days,assumption,Invoice-by-invoice variation around a customer's habit
+pay_tail_p,all,0.04,share,assumption,A few invoices are paid very late (query; cash shortage)
+pay_tail_mean_days,all,25,days,assumption,Mean extra delay for those very late payers (exponential)
+pay_min_days_after_invoice,all,1,days,assumption,Nobody pays on the day the invoice is issued
+payment_hour,all,9,hour,assumption,Payment runs post in the morning; before the invoice batch hour so paid-on-due-date counts as on time
+arrival_weekend_weight,all,0.12,ratio,assumption,Weekend order volume relative to a weekday (web and email orders still arrive)
+arrival_hour_mean,all,11.5,hour,assumption,Orders arrive mostly in business hours
+arrival_hour_sd,all,3,hours,assumption,Some orders arrive early morning or evening
+arrival_hour_min,all,6,hour,assumption,Earliest order arrival
+arrival_hour_max,all,21,hour,assumption,Latest order arrival
+order_value_median,all,1600,USD,assumption,Typical wholesale line; about two thirds of orders at or below 2500
+order_value_sigma,all,1.0,lognormal sigma,assumption,Right-skewed order values
+order_value_min,all,50,USD,assumption,Smallest order
+order_value_max,all,60000,USD,assumption,Largest order
+risk_value_cut,all,2500,USD,assumption,Value split for flag and hidden-exception rates; equals the proposed threshold but is a separate input
+flag_p_small,all,0.05,share,assumption,Share of small orders carrying a known exception flag at entry (no public benchmark)
+flag_p_large,all,0.12,share,assumption,Larger orders are flagged more often
+flag_reasons,all,credit_review;price_check;special_terms;restricted_item,list,assumption,Typical entry flags
+missing_credit_p,all,0.04,share,assumption,New or stale accounts have no credit data on the order
+dup_p,all,0.015,share,assumption,Small share of orders are re-keyed copies (same customer; PO; value)
+dup_offset_min_days,all,0.1,days,assumption,Earliest a duplicate appears after the original
+dup_offset_max_days,all,3,days,assumption,Latest a duplicate appears after the original
+dup_catch_rate,all,0.95,share,assumption,The manual reviewer rejects most duplicates; a few slip through and are processed as normal orders
+hidden_p_small,all,0.035,share,to-validate,Hidden exceptions also occur on small clean-looking orders; drives H3; no public benchmark
+hidden_p_large,all,0.07,share,to-validate,Larger orders have more to dispute
+hidden_types,all,price_dispute;quantity_dispute;credit_hold,list,assumption,Typical post-approval exceptions
+hidden_type_weights,all,0.45;0.30;0.25,share,assumption,Price disputes are most common
+hidden_delay_min_days,all,1,days,assumption,Disputes surface at least a day after the invoice
+hidden_delay_max_days,all,10,days,assumption,Disputes surface within 10 days of the invoice
+credit_hold_surface_min_hours,all,1,working hours,assumption,A credit hold surfaces soon after approval; before the goods leave
+credit_hold_surface_max_hours,all,16,working hours,assumption,Within about two working days of approval
+rework_wait_median_hours,all,9,working hours,assumption,Re-approval takes about one working day
+rework_wait_sigma,all,0.7,lognormal sigma,assumption,Re-approval times vary widely
+dispute_days_median,all,6,days,assumption,Time to settle a dispute and issue a corrected invoice
+dispute_days_sigma,all,0.6,lognormal sigma,assumption,Some disputes drag
+dispute_days_min,all,1,days,assumption,Fastest dispute settlement
+dispute_days_max,all,40,days,assumption,Cap on dispute resolution time
+dispute_adj_min,all,0.03,share,assumption,Smallest invoice correction
+dispute_adj_max,all,0.20,share,assumption,Largest invoice correction
+pay_after_correction_days,all,3,days,assumption,Customer pays at least this long after the corrected invoice
+asis_approvers,asis,M. Alvarez (Order Desk);K. Brandt (Order Desk),list,assumption,Names are fictional; one pooled manual queue
+asis_approver_weights,asis,0.80;0.20,share,assumption,Second person covers occasionally; capacity is modelled as one pooled server
+resource_credit_controller,all,D. Osei (Credit Controller),text,assumption,Fictional; reviews flagged orders and credit holds
+resource_finance_controller,all,L. Chen (Finance Controller),text,assumption,Fictional; approves credit notes and receives SLA escalations
+resource_ar_clerk,all,T. Whitfield (AR Clerk),text,assumption,Fictional; issues invoices and corrections
+resource_warehouse,all,Warehouse,text,assumption,Picks and ships
+resource_customer,all,Customer,text,assumption,Customer-side events
+sales_reps,all,R. Kim;S. Patel;J. Moreno;A. Novak;C. Dube;E. Hall,list,assumption,Fictional reps (display field only)
+carriers,all,ParcelCo;FreightLine;Own fleet,list,assumption,Fictional carriers
+work_start_hour,all,8,hour,assumption,Order desk opens 08:00
+work_end_hour,all,17,hour,assumption,Order desk closes 17:00 (9 working hours)
+service_median_hours,all,0.65,working hours,assumption,Median hands-on review per order; one pooled desk runs at about 85 percent utilisation so the queue congests
+service_sigma,all,0.6,lognormal sigma,assumption,Review effort varies by order
+credit_lookup_median_hours,all,0.4,working hours,assumption,Extra manual credit lookup when credit data is missing
+credit_lookup_sigma,all,0.5,lognormal sigma,assumption,Lookup effort varies
+flag_handling_median_hours,asis,9,working hours,assumption,Credit Controller review of a flagged order takes about a working day
+flag_handling_sigma,asis,0.7,lognormal sigma,assumption,Reviews vary widely
+long_hold_p,all,0.07,share,assumption,Some approvals take much longer (waiting for information or an absent approver)
+long_hold_median_hours,all,18,working hours,assumption,About two working days on hold
+long_hold_sigma,all,0.6,lognormal sigma,assumption,Holds vary
+pick_median_hours,all,6,working hours,assumption,Pick and pack time after release
+pick_sigma,all,0.6,lognormal sigma,assumption,Varies with order size
+backorder_p,all,0.12,share,assumption,Share of orders with a stock shortage
+backorder_min_days,all,2,working days,assumption,Shortest back-order wait
+backorder_max_days,all,8,working days,assumption,Longest back-order wait
+ship_cutoff_hour,all,15,hour,assumption,Daily carrier cut-off; orders ready later ship next working day
+invoice_batch_weekdays,all,1;4,weekday (0=Mon),assumption,Invoices are issued in two batches a week (Tue and Fri)
+invoice_batch_hour,all,10,hour,assumption,Batch runs mid-morning
+invoice_prep_median_days,all,0.5,days,assumption,Proof of delivery and billing prep before an order can enter a batch
+invoice_prep_sigma,all,0.6,lognormal sigma,assumption,Prep time varies
+inv_delay_p,all,0.10,share,assumption,Share of orders missing the next batch (paperwork incomplete)
+inv_delay2_p,all,0.03,share,assumption,Share missing two batches
+aging_bucket_edges,all,0;30;60;90,days past due,assumption,AC-20 buckets
+mess_name_rate,all,0.03,share,assumption,Order customer-name typed inconsistently (case; spacing)
+mess_customer_text_rate,all,0.04,share,assumption,Customer master region or name spacing inconsistent
+mess_us_date_rate,all,0.04,share,assumption,Order timestamps stored as MM/DD/YYYY HH:MM instead of ISO
+mess_alt_paydate_rate,all,0.03,share,assumption,Payment timestamps stored as DD-Mon-YYYY HH:MM
+mess_blank_rate,all,0.03,share,assumption,Blank sales rep; carrier or customer segment (non-key fields)
+mess_event_dup_rows,all,5,rows,assumption,Exact duplicate rows in event_log
+auto_approve_threshold,all,2500,USD,assumption,Proposed rule: auto-approve at or below this value (US-01); no source found
+sla_working_days,all,1,working days,assumption,Manual-queue SLA from requirements section 5
+tobe_auto_decision_minutes,all,5,minutes,assumption,An automated rule decides within minutes at any hour; no queue
+tobe_flag_handling_min_hours,all,1,working hours,assumption,Floor on flagged-order review time after the checklist saving
+tobe_escalation_resource,all,L. Chen (Finance Controller),text,assumption,SLA breaches escalate to the Finance Controller (US-08)
+sla_adherence,low,0.70,share of would-be SLA breaches rescued,assumption,Pessimistic: escalation rescues 7 in 10 would-be breaches (decided by the deadline in working hours); the rest keep their queue time
+sla_adherence,medium,0.85,share of would-be SLA breaches rescued,assumption,Central: Finance Controller escalation rescues most but not all would-be breaches
+sla_adherence,high,0.95,share of would-be SLA breaches rescued,assumption,Optimistic: escalation rescues almost every would-be breach
+hidden_catch_at_entry,low,0.15,share of hidden exceptions,assumption,Pessimistic: entry checks see few problems the sales rep did not already see
+hidden_catch_at_entry,medium,0.35,share of hidden exceptions,assumption,Central: a structured entry checklist surfaces about a third of problems that now appear after approval
+hidden_catch_at_entry,high,0.55,share of hidden exceptions,assumption,Optimistic: tighter entry validation (price and quantity against contract) catches over half
+checklist_saving_hours,low,1,working hours,assumption,Pessimistic: checklist saves one hour of a roughly 9 hour flagged review
+checklist_saving_hours,medium,3,working hours,assumption,Central: pre-filled credit and price checks save a third of review time
+checklist_saving_hours,high,5,working hours,assumption,Optimistic: checklist removes over half of review time
+financing_rate_annual,all,0.07,share per year,assumption,Illustrative cost of working capital (US-11)
+touch_minutes_flag_review,all,45,minutes,assumption,Credit Controller hands-on time per flagged order (US-11)
+touch_minutes_auto,all,0,minutes,assumption,No approver touch for an auto-approved order (US-11)

@@ -1,0 +1,15 @@
+relationship 07aa819f-9fa1-5287-9ba7-071cd30cac5d
+	fromColumn: fact_order.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 4aab8842-a535-53aa-b997-2191eed67bcd
+	fromColumn: fact_order.order_date
+	toColumn: dim_date.date_key
+
+relationship c115b1ed-e9f0-58fc-b60f-c4abbbe69d1d
+	fromColumn: fact_invoice.order_id
+	toColumn: fact_order.order_id
+
+relationship 37a43934-93f7-5ff1-ab15-7ebfb68088e2
+	fromColumn: fact_payment.invoice_id
+	toColumn: fact_invoice.invoice_id

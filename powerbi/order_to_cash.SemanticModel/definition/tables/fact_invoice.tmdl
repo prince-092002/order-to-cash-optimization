@@ -1,0 +1,159 @@
+table fact_invoice
+	lineageTag: b966efb2-1ceb-5cd7-b318-7d8f87aaae02
+
+	column invoice_id
+		dataType: string
+		lineageTag: d2fc3f8a-b7c5-5ce9-97d1-59d07f972a17
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+	column order_id
+		dataType: string
+		lineageTag: f85d30cb-d7f4-55d7-a67c-bec852ea4d20
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		lineageTag: 7ef355e7-29eb-55e4-b5da-c3e9bb0a340b
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column invoice_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 352fa347-4712-56d9-9ac2-d834ca59dd98
+		summarizeBy: none
+		sourceColumn: invoice_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column due_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a5fae7ed-863e-500f-bf18-ffb443ae8513
+		summarizeBy: none
+		sourceColumn: due_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column terms_days
+		dataType: int64
+		lineageTag: 53475a11-e672-5eda-9afc-0020e82a679b
+		summarizeBy: none
+		sourceColumn: terms_days
+
+	column amount
+		dataType: double
+		lineageTag: 684075a8-3b77-584d-a2c5-c74e1310e772
+		summarizeBy: none
+		sourceColumn: amount
+
+	column original_amount
+		dataType: double
+		lineageTag: 9a2a46a9-2dec-5e10-abe8-42d984dac9cf
+		summarizeBy: none
+		sourceColumn: original_amount
+
+	column corrected
+		dataType: int64
+		lineageTag: cc6aec43-8aeb-5b4c-a846-101d5f143554
+		summarizeBy: none
+		sourceColumn: corrected
+
+	column paid_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ad93d87c-6657-5917-9f57-2783dcc3d1fc
+		summarizeBy: none
+		sourceColumn: paid_ts
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column paid_amount
+		dataType: double
+		lineageTag: 6ea64453-e102-539f-affc-16bdd76af2cd
+		summarizeBy: none
+		sourceColumn: paid_amount
+
+	column is_open
+		dataType: int64
+		lineageTag: 16680dd0-f672-516f-ba2c-da4696605a63
+		summarizeBy: none
+		sourceColumn: is_open
+
+	column days_past_due_asof
+		dataType: double
+		lineageTag: 213eefff-4c7a-55ca-b68a-2c7adb716417
+		summarizeBy: none
+		sourceColumn: days_past_due_asof
+
+	column paid_on_time
+		dataType: double
+		lineageTag: 525a5564-5410-5b23-ba3d-7866da009b8e
+		summarizeBy: none
+		sourceColumn: paid_on_time
+
+	column AgingBucket =
+			IF (
+				fact_invoice[is_open] = 1,
+				SWITCH (
+					TRUE (),
+					fact_invoice[days_past_due_asof] <= 0, "Not yet due",
+					fact_invoice[days_past_due_asof] <= 30, "1-30",
+					fact_invoice[days_past_due_asof] <= 60, "31-60",
+					fact_invoice[days_past_due_asof] <= 90, "61-90",
+					"Over 90"
+				)
+			)
+		dataType: string
+		lineageTag: 34649873-394d-5d45-9e45-98800a885bdc
+		summarizeBy: none
+		sortByColumn: AgingOrder
+
+	column AgingOrder =
+			IF (
+				fact_invoice[is_open] = 1,
+				SWITCH (
+					TRUE (),
+					fact_invoice[days_past_due_asof] <= 0, 1,
+					fact_invoice[days_past_due_asof] <= 30, 2,
+					fact_invoice[days_past_due_asof] <= 60, 3,
+					fact_invoice[days_past_due_asof] <= 90, 4,
+					5
+				)
+			)
+		dataType: int64
+		lineageTag: df1aee30-e0ef-5b7c-8761-3168cb6e5472
+		summarizeBy: none
+
+	measure 'KPI-06 Invoice Error Rate' = AVERAGE ( fact_invoice[corrected] )
+		formatString: 0.0%
+		lineageTag: 75699aed-4b0d-585d-990e-fc3539e8ec04
+
+	measure 'KPI-07 On-time Payment Share' = AVERAGE ( fact_invoice[paid_on_time] )
+		formatString: 0.0%
+		lineageTag: e7c5dfdd-e792-5fd0-b65c-368789b98cdf
+
+	measure 'Open Balance' = CALCULATE ( SUM ( fact_invoice[amount] ), fact_invoice[is_open] = 1, REMOVEFILTERS ( dim_date ) )
+		formatString: \$#,##0.00
+		lineageTag: 2702c956-d1c0-5817-9776-8fccdab68eb3
+
+	measure 'Open Invoices' = CALCULATE ( COUNTROWS ( fact_invoice ), fact_invoice[is_open] = 1, REMOVEFILTERS ( dim_date ) )
+		formatString: #,0
+		lineageTag: 2c94a5c6-1bef-5a7d-8cde-ce0960f57e83
+
+	partition fact_invoice = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\fact_invoice.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				Typed = Table.TransformColumnTypes(Blanks, {
+					{"invoice_id", type text}, {"order_id", type text}, {"customer_id", type text},
+					{"invoice_ts", type datetime}, {"due_ts", type datetime}, {"terms_days", Int64.Type},
+					{"amount", type number}, {"original_amount", type number}, {"corrected", Int64.Type},
+					{"paid_ts", type datetime}, {"paid_amount", type number}, {"is_open", Int64.Type},
+					{"days_past_due_asof", type number}, {"paid_on_time", type number}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

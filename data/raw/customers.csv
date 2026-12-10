@@ -1,0 +1,121 @@
+customer_id,customer_name,segment,region,terms_days,payment_run,credit_limit
+CUS-001,Wabash Heating LLC,General contractor,in,30,twice_monthly,104000.00
+CUS-002,Kinzie Builders Inc.,HVAC,IL,30,weekly_fri,14000.00
+CUS-003,Prairie Climate Inc.,Electrical,IL,30,weekly_fri,10000.00
+CUS-004,Lakeshore Pipe Inc.,Plumbing,IN,45,twice_monthly,6000.00
+CUS-005,Cedar Mechanical LLC,Plumbing,IL,30,twice_monthly,70000.00
+CUS-006,Eastgate Mechanical LLC,HVAC,IL,30,monthly_end,22000.00
+CUS-007,Prairie Electric Group,Plumbing,IL,60,weekly_fri,14000.00
+CUS-008,Harbor Restoration Co.,Electrical,IL,30,monthly_end,23000.00
+CUS-009,Lakeshore Industrial LLC,Electrical,IL,45,weekly_fri,3000.00
+CUS-010,Lakeshore Services Group,HVAC,WI,30,weekly_fri,6000.00
+CUS-011,Bluestem Plumbing Inc.,General contractor,IL,45,weekly_fri,51000.00
+CUS-012,Riverbend Services LLC ,General contractor,IL,30,monthly_end,33000.00
+CUS-013,Midway Facilities Inc.,General contractor,IL,30,monthly_end,27000.00
+CUS-014,Lakeshore Contracting LLC,HVAC,IL,30,weekly_fri,11000.00
+CUS-015,Prairie Pipe LLC,Electrical,IL,45,weekly_fri,38000.00
+CUS-016,Ironwood Plumbing Group,HVAC,WI,60,twice_monthly,99000.00
+CUS-017,Maple Builders LLC,Plumbing,IL,30,weekly_fri,9000.00
+CUS-018,Cedar Electric Co.,General contractor,IL,60,weekly_fri,24000.00
+CUS-019,Summit Contracting Group,HVAC,WI,45,weekly_fri,17000.00
+CUS-020,Halsted Mechanical Inc.,HVAC,IL,45,monthly_end,32000.00
+CUS-021,Halsted Home Systems Co.,HVAC,IL,45,weekly_fri,24000.00
+CUS-022,Cedar Mechanicals Group,HVAC,IL,30,weekly_fri,21000.00
+CUS-023,Ironwood Facilities LLC,Electrical,IN,60,twice_monthly,12000.00
+CUS-024,Westfield Installations Group,HVAC,IL,30,weekly_fri,24000.00
+CUS-025,Wabash Industrial Group,Plumbing,IL,30,twice_monthly,15000.00
+CUS-026,Kinzie Electric Inc. ,General contractor,IN,30,weekly_fri,21000.00
+CUS-027,Fulton Services Inc.,Electrical,IN,45,weekly_fri,23000.00
+CUS-028,Pullman Home Systems Co.,General contractor,IN,30,weekly_fri,40000.00
+CUS-029,Prairie Mechanicals LLC,General contractor,IN,45,weekly_fri,15000.00
+CUS-030,Westfield Builders Inc.,Electrical,IL,30,weekly_fri,18000.00
+CUS-031,Westfield Facilities Group,General contractor,IL,30,monthly_end,56000.00
+CUS-032,Ironwood Services Inc.,HVAC,Illinois,30,monthly_end,20000.00
+CUS-033,Maple Mechanical Inc.,Plumbing,IN,30,twice_monthly,19000.00
+CUS-034,Halsted Electric LLC,Electrical,IL,15,twice_monthly,48000.00
+CUS-035,Midway Climate LLC,Electrical,IL,45,monthly_end,30000.00
+CUS-036,Midway Electric Co.,Plumbing,IL,60,weekly_fri,26000.00
+CUS-037,Halsted Contracting LLC,General contractor,IL,30,twice_monthly,29000.00
+CUS-038,Harbor Pipe LLC,HVAC,IL,30,twice_monthly,9000.00
+CUS-039,Lakeshore Mechanical LLC,General contractor,IL,30,weekly_fri,35000.00
+CUS-040,Fulton Pipe Co.,Electrical,IL,15,weekly_fri,69000.00
+CUS-041,Eastgate Restoration Group,Plumbing,IL,30,twice_monthly,38000.00
+CUS-042,Kinzie Installations Inc.,HVAC,IL,30,twice_monthly,7000.00
+CUS-043,Northgate Facilities LLC,Plumbing,IL,30,weekly_fri,30000.00
+CUS-044,Lakeshore Facilities Group,HVAC,IN,60,twice_monthly,12000.00
+CUS-045,Harbor Contracting Group,Electrical,IL,45,twice_monthly,20000.00
+CUS-046,Maple Plumbing LLC ,General contractor,IL,60,weekly_fri,27000.00
+CUS-047,Northgate Heating Group,General contractor,IL,60,weekly_fri,9000.00
+CUS-048,Cedar Industrial Group,Plumbing,WI,30,weekly_fri,70000.00
+CUS-049,Fulton Electric LLC,Electrical,IN,30,weekly_fri,23000.00
+CUS-050,Pullman Climate Co. ,Electrical,IL,15,weekly_fri,46000.00
+CUS-051,Midway Plumbing Co.,HVAC,IL,30,twice_monthly,40000.00
+CUS-052,Prairie Services LLC,Plumbing,IL,30,twice_monthly,71000.00
+CUS-053,Lakeshore Mechanicals Inc.,Electrical,IL,45,twice_monthly,63000.00
+CUS-054,Kinzie Pipe Inc.,Plumbing,IL,30,weekly_fri,7000.00
+CUS-055,Riverbend Installations LLC,General contractor,IL,15,twice_monthly,25000.00
+CUS-056,Kinzie Restoration LLC,Plumbing,IL,30,twice_monthly,4000.00
+CUS-057,Ironwood Pipe Co.,General contractor,IL,45,weekly_fri,17000.00
+CUS-058,Midway Industrial LLC,General contractor,IL,30,twice_monthly,43000.00
+CUS-059,Bluestem Contracting LLC,HVAC,IL,30,twice_monthly,50000.00
+CUS-060,Harbor Electric Co.,Electrical,IL,30,weekly_fri,68000.00
+CUS-061,Bluestem Services Co.,HVAC,IL,30,monthly_end,18000.00
+CUS-062,Wabash Mechanical LLC,General contractor,IL,45,monthly_end,31000.00
+CUS-063,Kinzie Climate Inc.,Electrical,IL,30,twice_monthly,26000.00
+CUS-064,Pullman Restoration Inc.,Plumbing,IL,30,monthly_end,67000.00
+CUS-065,Riverbend Pipe Co.,HVAC,IL,30,weekly_fri,87000.00
+CUS-066,Northgate Mechanical Group,Electrical,IL,30,twice_monthly,18000.00
+CUS-067,Pullman Mechanical Co.,HVAC,IL,30,monthly_end,503000.00
+CUS-068,Cedar Home Systems Inc.,HVAC,IL,45,weekly_fri,24000.00
+CUS-069,Oakline Restoration Inc.,HVAC,IN,30,twice_monthly,18000.00
+CUS-070,Eastgate Climate Group,HVAC,IL,30,weekly_fri,39000.00
+CUS-071,Granite Builders LLC,Electrical,IL,15,twice_monthly,45000.00
+CUS-072,Granite Pipe Group,Electrical,IL,30,twice_monthly,38000.00
+CUS-073,Pullman Heating Inc.,HVAC,IL,45,twice_monthly,15000.00
+CUS-074,Harbor Services Group,HVAC,IN,60,weekly_fri,79000.00
+CUS-075,Granite Mechanicals Inc.,HVAC,IL,30,twice_monthly,26000.00
+CUS-076,Maple Restoration Co.,Electrical,IL,30,monthly_end,84000.00
+CUS-077,Halsted Facilities LLC,HVAC,IL,30,weekly_fri,75000.00
+CUS-078,Prairie Installations Inc.,HVAC,IL,30,weekly_fri,9000.00
+CUS-079,Lakeshore Installations LLC,Electrical,IL,30,monthly_end,11000.00
+CUS-080,Midway Mechanical LLC,HVAC,IL,30,monthly_end,11000.00
+CUS-081,Lakeshore Plumbing Inc.,Electrical,IL,45,weekly_fri,30000.00
+CUS-082,Fulton Facilities LLC,Electrical,IL,45,monthly_end,26000.00
+CUS-083,Harbor Climate Inc.,General contractor,IL,60,weekly_fri,30000.00
+CUS-084,Fulton Heating Co.,,IL,30,monthly_end,13000.00
+CUS-085,Pullman Facilities Group,Plumbing,IL,30,monthly_end,35000.00
+CUS-086,Cedar Facilities LLC,HVAC,IL,30,weekly_fri,76000.00
+CUS-087,Summit Installations LLC,General contractor,IL,30,weekly_fri,8000.00
+CUS-088,Lakeshore Climate Co.,HVAC,WI,45,weekly_fri,21000.00
+CUS-089,Oakline Heating Group,Plumbing,WI,30,monthly_end,30000.00
+CUS-090,Granite Industrial Inc. ,HVAC,WI,45,twice_monthly,22000.00
+CUS-091,Summit Services Inc.,HVAC,IL,45,weekly_fri,21000.00
+CUS-092,Northgate Services LLC,General contractor,IN,30,monthly_end,102000.00
+CUS-093,Wabash Mechanicals Group,Plumbing,WI,30,weekly_fri,69000.00
+CUS-094,Summit Pipe Co.,Electrical,IN,45,weekly_fri,49000.00
+CUS-095,Riverbend Electric Inc.,Plumbing,IL,60,weekly_fri,13000.00
+CUS-096,Cedar Plumbing LLC,Electrical,IL,30,monthly_end,148000.00
+CUS-097,Bluestem Climate Group,General contractor,IL,45,twice_monthly,33000.00
+CUS-098,Midway Services Inc.,General contractor,IL,45,twice_monthly,16000.00
+CUS-099,Harbor Facilities Inc.,Plumbing,IL,30,weekly_fri,19000.00
+CUS-100,Prairie Builders Group,Plumbing,IL,30,monthly_end,17000.00
+CUS-101,Fulton Plumbing Inc.,Plumbing,IL,60,weekly_fri,135000.00
+CUS-102,Granite Mechanical Co.,Plumbing,IL,30,weekly_fri,29000.00
+CUS-103,Northgate Installations Co.,Plumbing,IN,30,weekly_fri,26000.00
+CUS-104,Fulton Home Systems Group,HVAC,IL,45,twice_monthly,4000.00
+CUS-105,Summit Electric Group,HVAC,IL,30,twice_monthly,45000.00
+CUS-106,Bluestem Heating LLC,Plumbing,IN,30,weekly_fri,11000.00
+CUS-107,Maple Facilities LLC,General contractor,IL,30,monthly_end,10000.00
+CUS-108,Bluestem Electric Group,Electrical,IL,30,twice_monthly,40000.00
+CUS-109,Wabash Services Co.,General contractor,IL,30,weekly_fri,12000.00
+CUS-110,Lakeshore Builders Group,Electrical,IL,30,twice_monthly,48000.00
+CUS-111,Summit Mechanicals Inc.,Electrical,Illinois,30,monthly_end,61000.00
+CUS-112,Prairie Restoration Group,Plumbing,IL,45,twice_monthly,6000.00
+CUS-113,Prairie Contracting LLC,,IL,45,weekly_fri,22000.00
+CUS-114,Halsted Heating Inc.,Electrical,IL,60,twice_monthly,7000.00
+CUS-115,Westfield Climate Co.,Plumbing,IL,30,twice_monthly,24000.00
+CUS-116,Westfield Mechanicals LLC,Electrical,IN,45,monthly_end,51000.00
+CUS-117,Riverbend Mechanicals Co.,Electrical,IL,30,twice_monthly,8000.00
+CUS-118,Granite Contracting LLC,HVAC,IL,30,weekly_fri,105000.00
+CUS-119,Maple Installations LLC,General contractor,Illinois,45,monthly_end,19000.00
+CUS-120,Eastgate Pipe Co. ,General contractor,IL,60,monthly_end,10000.00

@@ -1,0 +1,9 @@
+parameter,tested_min,tested_max,h1_at_min,h1_at_max,h1_crossing_value,h1_status,h1_crossing_in_low_high_span,h3_at_min,h3_at_max,h3_crossing_value,h3_status,h3_crossing_in_low_high_span,label,asis_approval_days_at_h1_crossing,review_time_increase_pct_at_h1_crossing
+auto_approve_threshold,500,25000,0.514258,0.916468,none in tested range,fails throughout,,0.0224283,0.0314368,none in tested range,fails throughout,,EXPLORATORY: does not change the pre-registered verdict,,
+sla_adherence,0,1.0,0.754591,0.856539,none in tested range,fails throughout,,0.0241086,0.0241086,none in tested range,fails throughout,,EXPLORATORY: does not change the pre-registered verdict,,
+hidden_catch_at_entry,0,1.0,0.83558,0.85898,none in tested range,fails throughout,,0.036692,0,0.7351082585735871,crosses at 0.7351,False,EXPLORATORY: does not change the pre-registered verdict,,
+checklist_saving_hours,0,8,0.825469,0.869765,none in tested range,fails throughout,,0.0241086,0.0241086,none in tested range,fails throughout,,EXPLORATORY: does not change the pre-registered verdict,,
+hidden_p_small,0.005,0.07,0.838799,0.84387,none in tested range,fails throughout,,0.00296383,0.0483931,0.015111307854334226,crosses at 0.01511,,EXPLORATORY: does not change the pre-registered verdict,,
+service_median_hours,0.4,0.75,0.367829,2.86331,0.7301082029651852,crosses at 0.7301,,0.0241086,0.0241086,none in tested range,fails throughout,,EXPLORATORY: does not change the pre-registered verdict,2.12941,12.3243
+long_hold_p,0,0.25,0.649547,1.33755,none in tested range,fails throughout,,0.0241086,0.0241086,none in tested range,fails throughout,,EXPLORATORY: does not change the pre-registered verdict,,
+"CORNER: threshold, SLA rescue, entry catch and checklist all at the top of their tested range",,,,0.97985,,H1 still fails at the corner,,,0,,H3 passes,,EXPLORATORY: does not change the pre-registered verdict,,

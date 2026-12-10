@@ -1,0 +1,39 @@
+table Stage
+	lineageTag: 3bf05795-3780-5e7e-8556-182a222be6aa
+
+	column Stage
+		dataType: string
+		lineageTag: 944fc881-6087-5241-b8e0-10239ab35260
+		summarizeBy: none
+		sourceColumn: Stage
+		sortByColumn: StageOrder
+
+	column StageOrder
+		dataType: int64
+		lineageTag: 9b2a427f-b7a0-5e18-81e6-e678baf18cf5
+		summarizeBy: none
+		sourceColumn: StageOrder
+
+	column Controllable
+		dataType: int64
+		lineageTag: 07d93341-01ad-5988-bfb2-099ecaf8f1ad
+		summarizeBy: none
+		sourceColumn: Controllable
+
+	partition Stage = calculated
+		mode: import
+		source =
+			DATATABLE (
+				"Stage", STRING,
+				"StageOrder", INTEGER,
+				"Controllable", INTEGER,
+				{
+					{ "Approval", 1, 1 },
+					{ "Fulfilment", 2, 1 },
+					{ "Invoicing", 3, 1 },
+					{ "Contractual terms", 4, 0 },
+					{ "Late payment (signed)", 5, 1 }
+				}
+			)
+
+	annotation PBI_ResultType = Table

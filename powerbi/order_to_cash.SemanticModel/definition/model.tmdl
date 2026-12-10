@@ -1,0 +1,17 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+ref table dim_customer
+ref table dim_date
+ref table fact_order
+ref table fact_invoice
+ref table fact_payment
+ref table scenario_results
+ref table Stage
+
+annotation PBI_QueryOrder = ["FolderPath", "dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
