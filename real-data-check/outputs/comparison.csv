@@ -1,0 +1,4 @@
+stage,model_mean_days,real_mean_days,real_median_days
+Order to invoice (model: approval + fulfilment + invoicing; real: one-off orders),6.1,31.8,11.0
+Payment terms,34.53,34.6,29.0
+"Paid versus due date, signed (early = negative)",5.27,1.6,-2.0

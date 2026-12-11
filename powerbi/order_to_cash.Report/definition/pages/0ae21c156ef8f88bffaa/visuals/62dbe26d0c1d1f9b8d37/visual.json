@@ -100,7 +100,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'SLA breach rate'"
+                  "Value": "'Orders decided after 1 day'"
                 }
               }
             },

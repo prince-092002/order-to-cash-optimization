@@ -10,8 +10,10 @@ ref table fact_order
 ref table fact_invoice
 ref table fact_payment
 ref table scenario_results
+ref table real_compare
+ref table real_facts
 ref table Stage
 
-annotation PBI_QueryOrder = ["FolderPath", "dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results"]
+annotation PBI_QueryOrder = ["FolderPath", "dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results", "real_compare", "real_facts"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0

@@ -1,0 +1,9 @@
+basis,size_band,n,mean_po_to_paid_days,median_po_to_paid_days,mean_invoice_to_paid_days,median_invoice_to_paid_days
+"Per line, banded by line amount","Over $2,500",2039,87.5,61.0,37.2,23.0
+"Per line, banded by line amount","Up to $2,500",26752,64.1,42.0,34.4,26.0
+"Per line, banded by invoice total","Over $2,500",16040,68.0,48.0,34.6,25.0
+"Per line, banded by invoice total","Up to $2,500",12745,63.0,39.0,34.6,26.0
+Per invoice (each counted once),"Over $2,500",2497,84.0,57.0,36.6,25.0
+Per invoice (each counted once),"Up to $2,500",4484,65.5,42.0,36.0,26.0
+"Per invoice, one-off orders only","Over $2,500",826,79.2,56.0,31.9,25.0
+"Per invoice, one-off orders only","Up to $2,500",1192,52.9,36.0,31.8,26.0

@@ -32,7 +32,7 @@ table Stage
 					{ "Fulfilment", 2, 1 },
 					{ "Invoicing", 3, 1 },
 					{ "Contractual terms", 4, 0 },
-					{ "Late payment (signed)", 5, 1 }
+					{ "Late payment", 5, 1 }
 				}
 			)
 

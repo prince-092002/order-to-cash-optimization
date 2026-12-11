@@ -168,7 +168,7 @@ Recommendation rule:
 
 H2 decides what comes first.
 
-Results: H1 fail (0.84 days), H2 fail (late payment first), H3 fail (2.41%). Recommendation: do not pilot. Thresholds are fixed. Any exception goes in the decision log.
+Results: H1 fail (0.84 days), H2 fail (late payment first), H3 fail (2.41%). Recommendation: do not pilot. This is the model's result; the current advice is in [the README](../README.md). Thresholds are fixed. Any exception goes in the decision log.
 
 ## 10. Data
 
@@ -208,6 +208,7 @@ No public dataset found that covers the full wholesale chain, so this project us
 | 2026-12-09 | TO-BE manual queue uses the same queue as AS-IS. sla_adherence now means the share of would-be SLA breaches rescued by escalation. Low, medium and high stay 0.70, 0.85 and 0.95 | Changed before any TO-BE run |
 | 2026-12-09 | Break-even analysis added | Exploratory; does not change the pre-registered verdict |
 | 2026-12-10 | dup_catch_rate 0.95 means 1 of 34 duplicates in the published dataset is missed (33 rejected, 0 undecided). AC-08 is therefore reported as partial; parameter kept frozen | The modelled reviewer misses some duplicates; they proceed as normal orders and could be billed twice. They are still manual-queued, never auto-approved |
+| 2026-12-10 | After the model's verdict, results were checked against City of Los Angeles open data (6,981 invoices). Late payment was not confirmed as the main delay, so the advice changed: look at the company's own records first. The pre-set thresholds and verdict are unchanged | Real-records check; method and limits in ../real-data-check/notes.md |
 
 Threshold exceptions logged here: none.
 

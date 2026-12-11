@@ -1,0 +1,58 @@
+table real_facts
+	lineageTag: c13fc6e6-49fa-5384-b2bc-b65f70872819
+
+	column chart
+		dataType: string
+		lineageTag: efe6e8e2-4b74-5dec-9b71-996ea13fabfe
+		summarizeBy: none
+		sourceColumn: chart
+
+	column label
+		dataType: string
+		lineageTag: b5f737d9-38ed-5ae6-b788-45683b461472
+		summarizeBy: none
+		sourceColumn: label
+		sortByColumn: label_order
+
+	column value
+		dataType: double
+		lineageTag: b4c0f39c-8ac9-5671-855e-bb17a0a9cd54
+		summarizeBy: none
+		sourceColumn: value
+
+	column label_order
+		dataType: int64
+		lineageTag: 998ee280-f0ca-56ef-b48d-174e83e36613
+		summarizeBy: none
+		sourceColumn: label_order
+
+	measure 'Real Percent' = DIVIDE ( SUM ( real_facts[value] ), 100 )
+		formatString: 0.0%
+		lineageTag: c31c2807-8b27-5a57-83ee-6edc29014755
+
+	measure 'Real Invoices' = CALCULATE ( SUM ( real_facts[value] ), real_facts[chart] = "count" )
+		formatString: #,0
+		lineageTag: 2ab09532-6d9f-5870-b2be-52bfe3f9439b
+
+	measure 'Real Intro Line' = FORMAT ( [Real Invoices], "#,0" ) & " real invoices from the City of Los Angeles, covering one year."
+		lineageTag: c12b6451-6560-5d81-826b-47acde1f86e7
+
+	measure 'Real Note' =
+			"The city may pay better than a private customer and seems to set its own due dates. Against a plain 30 days, "
+				& FORMAT ( CALCULATE ( SUM ( real_facts[value] ), real_facts[chart] = "plain30" ), "0.0" )
+				& "% were late. The records do not show approval, so they cannot test the rule."
+		lineageTag: e12e0f18-1a12-5a11-a23b-40824edba1da
+
+	partition real_facts = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\real_facts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+				Typed = Table.TransformColumnTypes(Blanks, {
+					{"chart", type text}, {"label", type text}, {"value", type number}, {"label_order", Int64.Type}}, "en-US")
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

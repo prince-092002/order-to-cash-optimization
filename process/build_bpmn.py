@@ -81,11 +81,11 @@ ASIS = dict(
     keep={"start", "enter", "gwf", "odrev", "ccrev", "m0", "gw1", "reject", "rend"},
     stub=dict(key="stub", name="Approved: fulfilment follows (full map)", lane="od", col=6, row=0),
     stub_flow=("gw1", "stub", "No: approve", "auto"),
-    sub_title="AS-IS approval phase (full map: as-is.png)")
+    sub_title="Approval today")
 
 TOBE = dict(
     id="ToBe", title="TO-BE: order-to-cash with rule-based approval (proposed, not built)",
-    lanes=[("customer", "Customer", 1), ("sales", "Sales", 1), ("system", "System (Power Automate flow)", 2),
+    lanes=[("customer", "Customer", 1), ("sales", "Sales", 1), ("system", "Approval system", 2),
            ("od", OD, 1), ("credit", CC, 2), ("wh", "Warehouse", 1), ("ar", "AR / Finance", 1)],
     nodes=dict(
         start=N("start", "Order placed", "customer", 0),
@@ -132,7 +132,7 @@ TOBE = dict(
           "log", "gw3", "rend", "m1"},
     stub=dict(key="stub", name="Approved: fulfilment follows (full map)", lane="system", col=11, row=0),
     stub_flow=("m1", "stub", "", "auto"),
-    sub_title="TO-BE approval phase (full map: to-be.png)")
+    sub_title="Approval as proposed")
 
 def approval_model(m):
     """README-size subset: nodes up to the approval decision plus a stub that points to the full map."""

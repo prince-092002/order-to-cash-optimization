@@ -230,7 +230,7 @@ table fact_order
 				"Fulfilment", [Mean Fulfilment Days],
 				"Invoicing", [Mean Invoicing Days],
 				"Contractual terms", [Mean Terms Days],
-				"Late payment (signed)", [Mean Late Payment Days]
+				"Late payment", [Mean Late Payment Days]
 			)
 		formatString: 0.00
 		lineageTag: d13586a6-5e8d-5409-b012-f519f8650341
@@ -246,9 +246,12 @@ table fact_order
 			VAR t =
 				ADDCOLUMNS ( FILTER ( ALL ( Stage ), Stage[Controllable] = 1 ), "@days", [Mean Days per Stage] )
 			RETURN
-				"Bottleneck: " & SUBSTITUTE ( [Bottleneck Stage], " (signed)", "" ) & ", "
+				"Bottleneck: " & [Bottleneck Stage] & ", "
 					& FORMAT ( MAXX ( t, [@days] ), "0.00" ) & " days"
 		lineageTag: 6302ffa6-329b-54e5-9340-b41811054c30
+
+	measure 'Stage Color' = SWITCH ( SELECTEDVALUE ( Stage[Stage] ), "Late payment", "#D55E00", "Contractual terms", "#7F7F7F", "#0B5CAD" )
+		lineageTag: 369f17d1-bc08-5e15-86a7-a3a709118b1c
 
 	measure 'Stage Flag' = IF ( SELECTEDVALUE ( Stage[Stage] ) = [Bottleneck Stage], "BOTTLENECK", "" )
 		lineageTag: 38dffe4e-b28e-5e8c-99c6-2ae88b154738

@@ -95,15 +95,17 @@ def parse_dax():
 
 TEXT_MEASURES = {"Bottleneck Stage", "Bottleneck Label", "Stage Flag", "H1 Result", "H3 Result",
                  "Verdict Text", "H1 Result Color", "H3 Result Color", "Verdict Headline", "Verdict Speed Line",
-                 "Verdict Safety Line", "Verdict Stage Line"}
+                 "Verdict Safety Line", "Verdict Stage Line", "Stage Color", "Real Intro Line", "Real Note"}
 
 
 def measure_format(n):
     if n in TEXT_MEASURES:
         return None
+    if n == "Real Percent":
+        return "0.0%"
     if n == "Open Balance":
         return "\\$#,##0.00"
-    if n in ("Orders Received", "Paid Orders in KPI Population", "Open Invoices"):
+    if n in ("Orders Received", "Paid Orders in KPI Population", "Open Invoices", "Real Invoices"):
         return "#,0"
     if n.startswith(("KPI-03", "KPI-04", "KPI-05", "KPI-06", "KPI-07", "H3 Missed", "H3 Threshold",
                      "Auto-approved Share TO-BE")):
@@ -147,11 +149,12 @@ def col_block(name, dtype, extra=(), calc=None, sort_by=None):
 
 SORT_BY = {("dim_date", "YearMonth"): "YearMonthSort", ("fact_invoice", "AgingBucket"): "AgingOrder",
            ("scenario_results", "scenario"): "ScenarioOrder", ("scenario_results", "ScenarioLabel"): "ScenarioOrder",
-           ("Stage", "Stage"): "StageOrder"}
+           ("Stage", "Stage"): "StageOrder", ("real_compare", "step"): "step_order",
+           ("real_facts", "label"): "label_order"}
 # plain-English scenario labels (extra calculated column, not in measures.dax)
 EXTRA_COLS = {
     "scenario_results": [("ScenarioLabel", "string", [
-        'SWITCH ( scenario_results[scenario], "low", "Low", "medium", "Medium (the test)", "high", "High" )'],
+        'SWITCH ( scenario_results[scenario], "low", "Cautious", "medium", "Expected (the test)", "high", "Optimistic" )'],
         "ScenarioOrder")],
     # the source CSV writes blank segments as "Unknown"
     "dim_customer": [("SegmentLabel", "string", [
@@ -160,7 +163,8 @@ EXTRA_COLS = {
 
 def build_model():
     m, dax = parse_m(), parse_dax()
-    order = ["dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results"]
+    order = ["dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results",
+             "real_compare", "real_facts"]
     assert set(order) | {"FolderPath"} == set(m), set(m)
     files, model = {}, {}  # model: table -> {"columns": set, "measures": set}
 
@@ -340,9 +344,9 @@ class Report:
             "objects": obj, "visualContainerObjects": vco, "drillFilterOtherVisuals": True})
 
     def chart(self, page, key, vtype, x, y, w, h, cat, ys, title, alt, sort_field, extra_objects,
-              tooltip=None, filters=None):
+              tooltip=None, filters=None, ydisp=None):
         qs = {"Category": {"projections": [self.proj(*cat)]},
-              "Y": {"projections": [self.m(y) for y in ys]}}
+              "Y": {"projections": [self.m(y) | ({"displayName": d} if d else {}) for y, d in zip(ys, ydisp or [None] * len(ys))]}}
         if tooltip:
             qs["Tooltips"] = {"projections": [self.proj(*t) for t in tooltip]}
         objs = {"labels": O(show=B(True), labelPrecision=I(2), fontSize=N(12)),
@@ -357,7 +361,7 @@ class Report:
         if filters:
             page["visuals"][-1]["filterConfig"] = {"filters": filters}
 
-    def table(self, page, key, x, y, w, h, cols, names, widths, title, size, conditional=()):
+    def table(self, page, key, x, y, w, h, cols, names, widths, title, size, conditional=(), right=()):
         projs = [self.proj(*c, display=n) for c, n in zip(cols, names)]
         vals = O(fontSize=N(size))
         for ent, prop, color_measure in conditional:
@@ -369,7 +373,9 @@ class Report:
             "visualType": "tableEx",
             "query": {"queryState": {"Values": {"projections": projs}}},
             "objects": {"total": O(totals=B(False)), "values": vals, "columnWidth": colw,
-                        "columnHeaders": O(fontSize=N(size), bold=B(True)),
+                        "columnHeaders": O(fontSize=N(size), bold=B(True)) + [
+                            {"properties": {"alignment": S("Right")}, "selector": {"metadata": projs[i]["queryRef"]}}
+                            for i in right],
                         "grid": O(textSize=N(size), rowPadding=N(0))},
             "visualContainerObjects": self.vco(title, 13), "drillFilterOtherVisuals": True})
 
@@ -384,30 +390,27 @@ FOOTER = "Synthetic data; the verdict follows from our assumptions; it is not ev
 BLUE, ORANGE, GREY = "#0B5CAD", "#D55E00", "#7F7F7F"
 
 
-def stage_colors():  # process-order bars: blue, bottleneck orange, non-controllable grey
-    def one(stage, color):
-        return {"properties": {"fill": C(color)}, "selector": {"data": [{"scopeId": {"Comparison": {
-            "ComparisonKind": 0, "Left": {"Column": {"Expression": {"SourceRef": {"Entity": "Stage"}}, "Property": "Stage"}},
-            "Right": {"Literal": {"Value": "'" + stage + "'"}}}}}]}}
-    return [{"properties": {"fill": C(BLUE)}}, one("Late payment (signed)", ORANGE), one("Contractual terms", GREY)]
+def stage_colors():  # bar colour from the measure Stage Color: blue, late payment orange, contractual terms grey
+    return [{"properties": {"fill": {"solid": {"color": {"expr": {"Measure": {
+        "Expression": {"SourceRef": {"Entity": "fact_order"}}, "Property": "Stage Color"}}}}}}}]
 
 
 def build_report(model):
     r = Report(model)
     # ---- page 1 (outer margin 20 px: x 20..1260, y 20..700)
     p1 = r.page("Where does the time go?")
-    r.text(p1, "title", 20, 20, 1240, 50, "Where does the time go? Order to cash, seed 1 (published dataset)", 20, True)
+    r.text(p1, "title", 20, 20, 1240, 50, "Where does the time go? One simulated year, from order to cash", 20, True)
     r.slicer(p1, "s_seg", 20, 400, "dim_customer", "SegmentLabel", "Segment")
     r.slicer(p1, "s_reg", 440, 400, "dim_customer", "region", "Region")
     r.slicer(p1, "s_mon", 860, 400, "dim_date", "YearMonth", "Order month")
     for i, (meas, title) in enumerate([
-            ("KPI-01 Mean O2C Days", "Mean order-to-cash days"), ("KPI-05 SLA Breach Rate", "SLA breach rate"),
+            ("KPI-01 Mean O2C Days", "Mean order-to-cash days"), ("KPI-05 SLA Breach Rate", "Orders decided after 1 day"),
             ("KPI-06 Invoice Error Rate", "Invoice error rate"), ("KPI-07 On-time Payment Share", "Paid on time"),
             ("KPI-03x Rule-eligible Share", "Orders the rule would auto-approve"),
             ("KPI-04x Later-exception Rate (rule-eligible)", "Later exceptions among those")]):
         r.card(p1, f"k{i}", 20 + 208 * i, 156, 200, 90, meas, title)
     r.chart(p1, "stage", "clusteredBarChart", 20, 254, 620, 210, ("Stage", "Stage"), ["Mean Days per Stage"],
-            "Mean days per stage (late payment is signed: early = negative)",
+            "Mean days per stage (late payment is negative when paid early)",
             "Bar chart of mean days per order-to-cash stage", ("Stage", "StageOrder"),
             {"dataPoint": stage_colors(),
              "categoryAxis": O(showAxisTitle=B(False), fontSize=N(12), maxMarginFactor=N(45))},
@@ -430,52 +433,83 @@ def build_report(model):
         ("dim_customer", "SegmentLabel"), ("fact_order", "Mean Approval Days"), ("fact_order", "Mean Fulfilment Days"),
         ("fact_order", "Mean Invoicing Days"), ("fact_order", "Mean Terms Days"),
         ("fact_order", "Mean Late Payment Days"), ("fact_order", "KPI-01 Mean O2C Days")],
-        ["Segment", "Approval", "Fulfilment", "Invoicing", "Terms", "Late", "Total O2C"],
+        ["Segment", "Approval", "Fulfilment", "Invoicing", "Terms", "Late", "Total"],
         [122, 76, 80, 76, 66, 86, 76], "Mean days by customer segment", 10)
     r.card(p1, "bal", 660, 504, 292, 70, "Open Balance", "Open balance", size=24)
     r.card(p1, "inv", 968, 504, 292, 70, "Open Invoices", "Open invoices", size=24)
     r.text(p1, "note", 660, 582, 600, 74,
-           "Numbers on this page are seed 1: the published dataset, 2,500 orders, as of 2026-11-30. "
-           "The 30-seed means are on page 2.", 11)
+           "Numbers on this page come from one simulated year: 2,500 orders, as of 2026-11-30. "
+           "Page 2 shows the average of 30 simulated years.", 11)
     r.text(p1, "footer", 20, 664, 1240, 36, FOOTER, 10)
 
     # ---- page 2
     p2 = r.page("Is the approval rule worth it?")
     r.text(p2, "title", 20, 20, 1240, 50,
-           "Is the approval rule worth it? Low, medium and high scenarios against the 2.0-day test", 20, True)
+           "Is the approval rule worth it? Three scenarios against the 2.0 days needed", 20, True)
     r.card(p2, "headline", 20, 78, 1240, 60, "Verdict Headline", None, size=20, bold=True, tint=True, title_on=False,
            wrap=True)
-    for i, (meas, title) in enumerate([("Verdict Speed Line", "Speed (H1)"), ("Verdict Safety Line", "Safety (H3)"),
-                                       ("Verdict Stage Line", "Where the time goes (H2)")]):
+    for i, (meas, title) in enumerate([("Verdict Speed Line", "Is it fast enough?"), ("Verdict Safety Line", "Is it safe enough?"),
+                                       ("Verdict Stage Line", "What the model found")]):
         r.card(p2, f"v{i}", 20 + 416 * i, 146, 408, 100, meas, title, size=13, title_size=12, wrap=True)
     lab = ("scenario_results", "ScenarioLabel")
     pad = dict(innerPadding=N(50))
     r.chart(p2, "h1", "clusteredColumnChart", 20, 254, 620, 190, lab, ["H1 Days Saved (30-seed mean)"],
-            "Order-to-cash days saved vs the 2.0 needed (30-seed mean)",
+            "Days saved per order vs the 2.0 needed (average of 30 simulated years)",
             "Column chart of days saved per scenario against the 2.0-day threshold", lab,
             {"legend": O(show=B(False)), "categoryAxis": O(showAxisTitle=B(False), fontSize=N(12), **pad),
              "valueAxis": O(showAxisTitle=B(False), fontSize=N(12), start=N(0), end=N(2.5)),
-             "y1AxisReferenceLine": [ref_line(2, "Need 2.0")]})
+             "y1AxisReferenceLine": [ref_line(2, "Need 2.0")]}, ydisp=["Days saved"])
     r.chart(p2, "h3", "clusteredColumnChart", 660, 254, 600, 190, lab, ["H3 Missed-exception Rate (30-seed mean)"],
-            "Auto-approved orders later found to be exceptions (30-seed mean)",
+            "Approved orders that later had a problem (average of 30 simulated years)",
             "Column chart of missed-exception rate per scenario against the 1% limit", lab,
             {"legend": O(show=B(False)), "labels": O(show=B(True), labelPrecision=I(1), fontSize=N(12)),
              "categoryAxis": O(showAxisTitle=B(False), fontSize=N(12), **pad),
              "valueAxis": O(showAxisTitle=B(False), fontSize=N(12), start=N(0), end=N(0.04)),
-             "y1AxisReferenceLine": [ref_line(0.01, "Limit 1%")]})
+             "y1AxisReferenceLine": [ref_line(0.01, "Limit 1%")]}, ydisp=["Later problems"])
     r.table(p2, "sum", 20, 452, 1240, 150, [
         lab, ("scenario_results", "H1 Days Saved (30-seed mean)"), ("scenario_results", "H1 Result"),
         ("scenario_results", "H3 Missed-exception Rate (30-seed mean)"), ("scenario_results", "H3 Result"),
         ("scenario_results", "Auto-approved Share TO-BE (30-seed mean)")],
-        ["Scenario", "Days saved", "H1 result", "Later exceptions", "H3 result", "Auto-approved"],
-        [220, 200, 130, 250, 130, 270], "Scenario summary (30-seed means)", 12,
+        ["Scenario", "Days saved", "Speed result", "Later problems", "Safety result", "Auto-approved"],
+        [220, 200, 130, 250, 130, 270], "Scenario summary (average of 30 simulated years)", 12, right=(1, 3, 5),
         conditional=[("scenario_results", "H1 Result", "H1 Result Color"),
                      ("scenario_results", "H3 Result", "H3 Result Color")])
     r.text(p2, "note", 20, 610, 1240, 52,
-           "30-seed mean = average of seeds 1 to 30. Seed 1 = the published dataset. Only the medium scenario is the "
-           "pre-registered test (H1 and H3); low and high are context. Parameters were fixed before any TO-BE run; "
-           "AS-IS results had been seen.", 11)
+           "Each result is the average of 30 simulated years. Only the Expected scenario is the test (speed and safety); "
+           "Cautious and Optimistic are for context. The scenario settings were fixed before the new process was "
+           "simulated; results for the current process had already been seen.", 11)
     r.text(p2, "footer", 20, 664, 1240, 36, FOOTER, 10)
+
+    # ---- page 3: real City of Los Angeles records
+    p3 = r.page("What do real records show?")
+    r.text(p3, "title", 20, 20, 1240, 50, "What do real records show?", 20, True)
+    r.card(p3, "intro", 20, 78, 1240, 50, "Real Intro Line", None, size=14, title_on=False, wrap=True)
+    r.table(p3, "cmp", 20, 140, 620, 160, [("real_compare", "step"), ("real_compare", "my_model"),
+                                           ("real_compare", "los_angeles")],
+            ["Average days", "My model", "Los Angeles"], [300, 150, 150],
+            "Average days: my model against real Los Angeles invoices", 12, right=(1, 2))
+
+    def only(chart):  # visual filter: keep the real_facts rows of one chart group
+        return [{"name": hid("f_" + chart), "field": r.field("real_facts", "chart"), "type": "Categorical",
+                 "howCreated": "User",
+                 "filter": {"Version": 2, "From": [{"Name": "r", "Entity": "real_facts", "Type": 0}],
+                            "Where": [{"Condition": {"In": {"Expressions": [{"Column": {
+                                "Expression": {"SourceRef": {"Source": "r"}}, "Property": "chart"}}],
+                                "Values": [[{"Literal": {"Value": "'" + chart + "'"}}]]}}}]}}]
+    fact = ("real_facts", "label")
+    order = [("real_facts", "label_order", "Order")]
+    pct = {"legend": O(show=B(False)), "labels": O(show=B(True), labelPrecision=I(1), fontSize=N(12)),
+           "categoryAxis": O(showAxisTitle=B(False), fontSize=N(12), innerPadding=N(50)),
+           "valueAxis": O(showAxisTitle=B(False), fontSize=N(12), start=N(0), end=N(1))}
+    r.chart(p3, "size", "clusteredColumnChart", 660, 140, 600, 368, fact, ["Real Percent"],
+            "Invoices up to $2,500: share of invoices against share of money",
+            "Column chart: invoices up to 2,500 dollars are 64.2 percent of invoices but 7.0 percent of the money",
+            ("real_facts", "label_order"), pct, tooltip=order, filters=only("size"), ydisp=["Share"])
+    r.chart(p3, "paid", "clusteredBarChart", 20, 308, 620, 200, fact, ["Real Percent"],
+            "Real invoices paid on time and paid late", "Bar chart of the share of real invoices paid on time and late",
+            ("real_facts", "label_order"), pct, tooltip=order, filters=only("paid"), ydisp=["Share"])
+    r.card(p3, "note", 20, 516, 1240, 90, "Real Note", None, size=14, title_on=False, wrap=True)
+    r.text(p3, "footer", 20, 664, 1240, 36, "Source: City of Los Angeles open data, fiscal year 2026 (CC BY 4.0)", 10)
     return r
 
 
@@ -594,7 +628,7 @@ def validate(model, dax_names):
           and "isKey" in tm[SM_DIR / "definition/tables/dim_date.tmdl"], "dim_date marked as date table")
     check("__PBI_TimeIntelligenceEnabled = 0" in tm[SM_DIR / "definition/model.tmdl"], "auto date/time off")
     sorts = re.findall(r"sortByColumn: (\S+)", "".join(tm.values()))
-    check(len(sorts) == 5, f"sort-by columns set: {sorted(sorts)}")
+    check(len(sorts) == 7, f"sort-by columns set: {sorted(sorts)}")
 
     # fields used in visuals exist in TMDL
     used, alias_bad = set(), []

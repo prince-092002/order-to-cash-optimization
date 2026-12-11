@@ -1,0 +1,7 @@
+chart,label,value,label_order
+count,Invoices,6981.0,1
+size,Share of invoices,64.2,1
+size,Share of money,7.0,2
+paid,Paid on time,90.3,1
+paid,Paid late,9.7,2
+plain30,Late against a plain 30 days,25.7,1

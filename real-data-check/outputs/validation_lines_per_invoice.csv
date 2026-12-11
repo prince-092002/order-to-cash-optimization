@@ -1,0 +1,5 @@
+band,invoices,lines,pct_of_invoices,pct_of_lines
+1 line,2971,2971,42.6,10.3
+2-5 lines,2602,7654,37.3,26.6
+6-20 lines,1234,12304,17.7,42.7
+over 20 lines,174,5856,2.5,20.3

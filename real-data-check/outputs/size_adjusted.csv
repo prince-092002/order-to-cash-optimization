@@ -1,0 +1,6 @@
+compared_within,cells,invoices_covered,small_minus_large_pct_points_late,small_minus_large_mean_late_days,small_minus_large_mean_terms_days
+none (all invoices together),1,6981,4.3,3.3,-3.8
+same category group,5,6981,4.8,3.5,-5.2
+same supplier,22,6303,5.2,3.7,-5.1
+"none, without the supplier with most late invoices",1,5308,2.6,2.6,-5.4
+"same category group, without that supplier",5,5308,2.9,2.8,-7.2

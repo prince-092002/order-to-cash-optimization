@@ -118,7 +118,7 @@
               },
               "queryRef": "fact_order.KPI-01 Mean O2C Days",
               "nativeQueryRef": "KPI-01 Mean O2C Days",
-              "displayName": "Total O2C"
+              "displayName": "Total"
             }
           ]
         }

@@ -98,7 +98,7 @@ table scenario_results
 		summarizeBy: none
 		sourceColumn: ScenarioOrder
 
-	column ScenarioLabel = SWITCH ( scenario_results[scenario], "low", "Low", "medium", "Medium (the test)", "high", "High" )
+	column ScenarioLabel = SWITCH ( scenario_results[scenario], "low", "Cautious", "medium", "Expected (the test)", "high", "Optimistic" )
 		dataType: string
 		lineageTag: 937d5d97-289d-50b3-aa03-fd1621c7bbb7
 		summarizeBy: none
@@ -132,46 +132,19 @@ table scenario_results
 		formatString: 0.0%
 		lineageTag: e8d016b0-f2f9-5002-af11-9740543ed2b8
 
-	measure 'H1 Result' = IF ( [H1 Days Saved (30-seed mean)] >= [H1 Threshold Days], "PASS", "FAIL" )
+	measure 'H1 Result' = IF ( [H1 Days Saved (30-seed mean)] >= [H1 Threshold Days], "Met", "Not met" )
 		lineageTag: d0ac4718-8f1c-527f-899c-c04d621dc404
 
-	measure 'H3 Result' = IF ( [H3 Missed-exception Rate (30-seed mean)] <= [H3 Threshold Rate], "PASS", "FAIL" )
+	measure 'H3 Result' = IF ( [H3 Missed-exception Rate (30-seed mean)] <= [H3 Threshold Rate], "Met", "Not met" )
 		lineageTag: 5de58cf8-a993-5d3e-a0c2-d809eb3064ed
 
-	measure 'Verdict Text' =
-			VAR h1 =
-				CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR h3 =
-				CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR a =
-				CALCULATE ( AVERAGE ( scenario_results[asis_approval] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR f =
-				CALCULATE ( AVERAGE ( scenario_results[asis_fulfilment] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR i =
-				CALCULATE ( AVERAGE ( scenario_results[asis_invoicing] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR l =
-				CALCULATE ( AVERAGE ( scenario_results[asis_late] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR topdays = MAX ( MAX ( a, f ), MAX ( i, l ) )
-			VAR topstage =
-				SWITCH ( TRUE (), topdays = a, "Approval", topdays = f, "Fulfilment", topdays = i, "Invoicing", "Late payment" )
-			VAR h1ok = h1 >= [H1 Threshold Days]
-			VAR h3ok = h3 <= [H3 Threshold Rate]
-			VAR rec =
-				SWITCH ( TRUE (), h1ok && h3ok, "Pilot", NOT h3ok, "Do not pilot", "Do not prioritise" )
-			RETURN
-				"H1 " & IF ( h1ok, "PASS", "FAIL" ) & ": the medium scenario cuts " & FORMAT ( h1, "0.00" )
-					& " days against the 2.0 needed. H3 " & IF ( h3ok, "PASS", "FAIL" ) & ": "
-					& FORMAT ( h3, "0.0%" ) & " of auto-approved orders later prove to be exceptions against a 1.0% limit. H2 "
-					& IF ( topstage = "Approval", "PASS", "FAIL" ) & ": the largest controllable stage is " & topstage
-					& " (" & FORMAT ( topdays, "0.00" ) & " days); approval is " & FORMAT ( a, "0.00" )
-					& " days. Recommendation: " & rec & "."
-					& IF ( topstage = "Approval", "", " Work on " & LOWER ( topstage ) & " first." )
+	measure 'Verdict Text' = [Verdict Headline] & " " & [Verdict Speed Line] & " " & [Verdict Safety Line] & " " & [Verdict Stage Line]
 		lineageTag: 92c6993d-3b09-53c1-a4ac-240b0c14175c
 
-	measure 'H1 Result Color' = IF ( [H1 Result] = "PASS", "#007A5A", "#B42318" )
+	measure 'H1 Result Color' = IF ( [H1 Result] = "Met", "#007A5A", "#B42318" )
 		lineageTag: e8b0c014-f36b-5843-ac2f-050b77f22acf
 
-	measure 'H3 Result Color' = IF ( [H3 Result] = "PASS", "#007A5A", "#B42318" )
+	measure 'H3 Result Color' = IF ( [H3 Result] = "Met", "#007A5A", "#B42318" )
 		lineageTag: 2976352a-518e-5e9f-a57c-562b33146671
 
 	measure 'Verdict Headline' =
@@ -179,38 +152,27 @@ table scenario_results
 				CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
 			VAR h3 =
 				CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR a =
-				CALCULATE ( AVERAGE ( scenario_results[asis_approval] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR f =
-				CALCULATE ( AVERAGE ( scenario_results[asis_fulfilment] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR i =
-				CALCULATE ( AVERAGE ( scenario_results[asis_invoicing] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR l =
-				CALCULATE ( AVERAGE ( scenario_results[asis_late] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
-			VAR topdays = MAX ( MAX ( a, f ), MAX ( i, l ) )
-			VAR topstage =
-				SWITCH ( TRUE (), topdays = a, "Approval", topdays = f, "Fulfilment", topdays = i, "Invoicing", "Late payment" )
-			VAR h1ok = h1 >= [H1 Threshold Days]
-			VAR h3ok = h3 <= [H3 Threshold Rate]
 			RETURN
-				SWITCH ( TRUE (), h1ok && h3ok, "Pilot the rule.", NOT h3ok, "Do not pilot the rule.", "Do not prioritise the rule." )
-					& IF ( topstage = "Approval", "", " Fix " & LOWER ( topstage ) & " first." )
+				IF (
+					h1 >= [H1 Threshold Days] && h3 <= [H3 Threshold Rate],
+					"Pilot the rule.",
+					"Do not pilot the rule. Check the company's own records next."
+				)
 		lineageTag: 38a25dc8-2494-5f77-aae6-065c017a0b7d
 
 	measure 'Verdict Speed Line' =
 			VAR h1 =
 				CALCULATE ( AVERAGE ( scenario_results[h1_days_saved] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
 			RETURN
-				"The medium scenario saves " & FORMAT ( h1, "0.00" ) & " days against the 2.0 needed: "
-					& IF ( h1 >= [H1 Threshold Days], "PASS", "FAIL" ) & "."
+				"Speed: saves " & FORMAT ( h1, "0.00" ) & " days, needed 2.0. " & IF ( h1 >= [H1 Threshold Days], "Met.", "Not met." )
 		lineageTag: 8b397dd7-ab8e-5401-ba7a-c2eeee284dcf
 
 	measure 'Verdict Safety Line' =
 			VAR h3 =
 				CALCULATE ( AVERAGE ( scenario_results[h3_rate] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
 			RETURN
-				FORMAT ( h3, "0.0%" ) & " of auto-approved orders later prove to be exceptions, against a 1.0% limit: "
-					& IF ( h3 <= [H3 Threshold Rate], "PASS", "FAIL" ) & "."
+				"Safety: " & FORMAT ( h3, "0.0%" ) & " of approved orders later have a problem, limit 1.0%. "
+					& IF ( h3 <= [H3 Threshold Rate], "Met.", "Not met." )
 		lineageTag: aef133e5-6d27-5f58-919c-901c178b2e6c
 
 	measure 'Verdict Stage Line' =
@@ -224,10 +186,10 @@ table scenario_results
 				CALCULATE ( AVERAGE ( scenario_results[asis_late] ), REMOVEFILTERS ( scenario_results[scenario] ), scenario_results[scenario] = "medium" )
 			VAR topdays = MAX ( MAX ( a, f ), MAX ( i, l ) )
 			VAR topstage =
-				SWITCH ( TRUE (), topdays = a, "Approval", topdays = f, "Fulfilment", topdays = i, "Invoicing", "Late payment" )
+				SWITCH ( TRUE (), topdays = a, "approval", topdays = f, "fulfilment", topdays = i, "invoicing", "late payment" )
 			RETURN
-				"The largest controllable stage is " & LOWER ( topstage ) & " at " & FORMAT ( topdays, "0.00" )
-					& " days; approval is " & FORMAT ( a, "0.00" ) & " days: " & IF ( topstage = "Approval", "PASS", "FAIL" ) & "."
+				"In the model, " & topstage & " is the longest fixable delay (" & FORMAT ( topdays, "0.00" )
+					& " days; approval " & FORMAT ( a, "0.00" ) & ")."
 		lineageTag: 57b376f6-8d6a-5a32-8242-35edc43cd40b
 
 	partition scenario_results = m

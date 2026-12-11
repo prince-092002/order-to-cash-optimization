@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Where does the time go? Order to cash, seed 1 (published dataset)",
+                    "value": "Where does the time go? One simulated year, from order to cash",
                     "textStyle": {
                       "fontSize": "20pt",
                       "fontFamily": "Segoe UI Semibold",

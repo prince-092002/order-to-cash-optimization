@@ -13,7 +13,7 @@
       <bpmn:lane id="Lane_ToBe_sales" name="Sales">
         <bpmn:flowNodeRef>Activity_enter</bpmn:flowNodeRef>
       </bpmn:lane>
-      <bpmn:lane id="Lane_ToBe_system" name="System (Power Automate flow)">
+      <bpmn:lane id="Lane_ToBe_system" name="Approval system">
         <bpmn:flowNodeRef>Activity_check</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_gw1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_auto</bpmn:flowNodeRef>

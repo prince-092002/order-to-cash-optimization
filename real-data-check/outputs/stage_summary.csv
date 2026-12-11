@@ -1,0 +1,8 @@
+stage,covers,invoices,mean_days,median_days,p90_days
+Order (PO date) to invoice received,one-off orders,2018,31.8,11.0,74.0
+Invoice received to due date (payment terms),all invoices,6981,34.6,29.0,49.0
+Due date to paid (negative = paid early),all invoices,6981,1.6,-2.0,0.0
+Days paid after due date (on time counts as 0),all invoices,6981,4.7,0.0,0.0
+"Days paid after due date, late invoices only",late invoices,678,48.5,26.5,110.3
+Invoice received to paid,all invoices,6981,36.2,26.0,62.0
+Order (PO date) to paid,one-off orders,2018,63.7,42.0,118.0

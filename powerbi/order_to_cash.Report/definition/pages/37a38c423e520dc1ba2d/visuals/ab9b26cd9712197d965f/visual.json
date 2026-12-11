@@ -58,7 +58,7 @@
               },
               "queryRef": "scenario_results.H1 Result",
               "nativeQueryRef": "H1 Result",
-              "displayName": "H1 result"
+              "displayName": "Speed result"
             },
             {
               "field": {
@@ -73,7 +73,7 @@
               },
               "queryRef": "scenario_results.H3 Missed-exception Rate (30-seed mean)",
               "nativeQueryRef": "H3 Missed-exception Rate (30-seed mean)",
-              "displayName": "Later exceptions"
+              "displayName": "Later problems"
             },
             {
               "field": {
@@ -88,7 +88,7 @@
               },
               "queryRef": "scenario_results.H3 Result",
               "nativeQueryRef": "H3 Result",
-              "displayName": "H3 result"
+              "displayName": "Safety result"
             },
             {
               "field": {
@@ -300,6 +300,48 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "scenario_results.H1 Days Saved (30-seed mean)"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "scenario_results.H3 Missed-exception Rate (30-seed mean)"
+          }
+        },
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "scenario_results.Auto-approved Share TO-BE (30-seed mean)"
+          }
         }
       ],
       "grid": [
@@ -337,7 +379,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Scenario summary (30-seed means)'"
+                  "Value": "'Scenario summary (average of 30 simulated years)'"
                 }
               }
             },

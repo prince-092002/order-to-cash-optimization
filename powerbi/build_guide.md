@@ -4,16 +4,16 @@
 
 `build_pbip.py` generates the whole report as a Power BI Project from `power_query.m`, `measures.dax` and `theme.json`. To use it:
 
-1. Copy `powerbi\data\*.csv` to a short folder such as `C:\o2c_powerbi\data\` (or change `FOLDER_PATH` in `build_pbip.py` and re-run `python build_pbip.py`).
+1. Copy `powerbi\data\*.csv` (eight files, including `real_compare.csv` and `real_facts.csv` for page 3) to a short folder such as `C:\o2c_powerbi\data\` (or change `FOLDER_PATH` in `build_pbip.py` and re-run `python build_pbip.py`).
 2. Open `order_to_cash.pbip` in Power BI Desktop. If your data folder differs, go to Home > Transform data > Edit parameters and set `FolderPath` (keep the final backslash).
 3. Home > Refresh. Compare the cards and tables with `expected_values.md`.
 4. File > Save as `order_to_cash.pbix`, then take the screenshots as in section G.
 
-`python build_pbip.py` also validates the files (schemas, fields, layout). The segment "Unknown" in the source data is shown as "Not recorded" (calculated column `SegmentLabel`); page 2 uses the calculated column `ScenarioLabel` for plain-English scenario names and the extra `Verdict ...` measures for the headline and the three result lines.
+`python build_pbip.py` also validates the files (schemas, fields, layout). The segment "Unknown" in the source data is shown as "Not recorded" (calculated column `SegmentLabel`); page 2 uses the calculated column `ScenarioLabel` for plain-English scenario names and the extra `Verdict ...` measures for the headline and the three result lines. Page 3 "What do real records show?" reads `real_compare` and `real_facts` (written by `export_tables.py` from `real-data-check\outputs`) and uses the `Real ...` measures. The Stage chart bar colours come from the measure `Stage Color` (Format > Bars > Colors > fx > Field value).
 
 ## Appendix: manual build (not needed when you use the project above)
 
-The steps below build the same report by hand. Layout numbers in sections E and F are the original plan; the generated report uses slightly larger text boxes and spacing.
+The steps below build pages 1 and 2 by hand (the page and table names have since changed: scenarios are Cautious / Expected (the test) / Optimistic, results read Met / Not met, and page 3 is only in the generated report; see `expected_values.md` for the current text). Layout numbers in sections E and F are the original plan; the generated report uses slightly larger text boxes and spacing.
 
 About 60 minutes, mostly copy and paste. You need Power BI Desktop and these files in `powerbi\`: `data\*.csv`, `power_query.m`, `measures.dax`, `theme.json`, `expected_values.md`.
 
@@ -29,7 +29,7 @@ Seed labels used on the pages: **seed 1** = the published dataset (page 1, and t
 
 1. Open Power BI Desktop, start a blank report. Home > Transform data.
 2. Parameter: Home > Manage parameters > New parameter. Name `FolderPath`, Type Text, Current value = the full path of your `powerbi\data` folder, ending in a backslash (for example `D:\work\o2c\powerbi\data\`). The placeholder `C:\path\to\powerbi\data\` inside `power_query.m` is only an example: replace it with your own path. OK.
-3. For each of the six tables in `power_query.m`: Home > New source > Blank query > Advanced editor, delete the text, paste the block under that table's `// =====` banner (not the banner line), Done. Rename the query (right-click > Rename) to the banner name: `dim_customer`, `dim_date`, `fact_order`, `fact_invoice`, `fact_payment`, `scenario_results`. If a query shows a yellow "credentials" bar, choose Edit credentials > Connect.
+3. For each of the eight tables in `power_query.m`: Home > New source > Blank query > Advanced editor, delete the text, paste the block under that table's `// =====` banner (not the banner line), Done. Rename the query (right-click > Rename) to the banner name: `dim_customer`, `dim_date`, `fact_order`, `fact_invoice`, `fact_payment`, `scenario_results`, `real_compare`, `real_facts`. If a query shows a yellow "credentials" bar, choose Edit credentials > Connect.
 4. Home > Close & apply.
 
 ## B. Model
@@ -60,6 +60,8 @@ Seed labels used on the pages: **seed 1** = the published dataset (page 1, and t
 | H1 Days Saved (both), H1 Threshold Days | Decimal, 2 places |
 | H3 Threshold Rate | Percentage, 1 place |
 | Open Balance | Currency $, 2 places |
+| Real Percent | Percentage, 1 place |
+| Real Invoices | Whole number, thousands separator |
 | Orders Received, Paid Orders in KPI Population, Open Invoices | Whole number, thousands separator |
 
 11. Check the model now: put `Orders Received`, `KPI-01 Mean O2C Days` and `Open Balance` on cards and compare with `expected_values.md` before building pages.

@@ -26,7 +26,8 @@ def close(a, b, tol=1e-9):
 
 
 csv = {t: pd.read_csv(P / "data" / f"{t}.csv") for t in
-       ["dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results"]}
+       ["dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment", "scenario_results",
+        "real_compare", "real_facts"]}
 for t in ["dim_customer", "dim_date", "fact_order", "fact_invoice", "fact_payment"]:
     n = con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
     check(f"row count {t}", len(csv[t]) == n, f"csv {len(csv[t])} db {n}")
@@ -105,6 +106,27 @@ if {"hypothesis", "scenario", "mean"} <= set(v.columns):  # file is being revise
         got = tobe[tobe.scenario == "medium"][col].mean()
         check(f"{h} medium mean = outputs/hypothesis_verdict.csv", close(got, row["mean"], 1e-5), f"{got:.6f}")
 
+# ---- page 3: real City of Los Angeles numbers, from the raw real-data-check files, against the headline ----
+RAW = ROOT / "real-data-check" / "outputs"
+rc, rf = csv["real_compare"].set_index("step"), csv["real_facts"].set_index(["chart", "label"]).value
+check("page 3 table: order to invoice 6.1 vs 31.8", (rc.loc["Order to invoice", ["my_model", "los_angeles"]] == [6.1, 31.8]).all())
+check("page 3 table: invoice to due date 34.5 vs 34.6", (rc.loc["Invoice to due date", ["my_model", "los_angeles"]] == [34.5, 34.6]).all())
+check("page 3 table: paid after due date 5.3 vs 1.6", (rc.loc["Paid after due date", ["my_model", "los_angeles"]] == [5.3, 1.6]).all())
+check("page 3: 6,981 real invoices", rf[("count", "Invoices")] == 6981)
+check("page 3: up to $2,500 is 64.2% of invoices, 7.0% of money",
+      (rf[("size", "Share of invoices")], rf[("size", "Share of money")]) == (64.2, 7.0))
+check("page 3: paid on time 90.3, late 9.7, add to 100",
+      (rf[("paid", "Paid on time")], rf[("paid", "Paid late")]) == (90.3, 9.7)
+      and close(rf[("paid", "Paid on time")] + rf[("paid", "Paid late")], 100, 1e-9))
+check("page 3: late against a plain 30 days 25.7", rf[("plain30", "Late against a plain 30 days")] == 25.7)
+raw_size = pd.read_csv(RAW / "size_comparison.csv").set_index("size_band").loc["Up to $2,500"]
+raw_late = pd.read_csv(RAW / "late_payment.csv").set_index("standard")
+check("page 3 facts = raw real-data-check files",
+      raw_size.pct_of_invoices == rf[("size", "Share of invoices")] and raw_size.pct_of_dollars == rf[("size", "Share of money")]
+      and raw_late.loc["City due date", "invoices"] == rf[("count", "Invoices")]
+      and close(100 - raw_late.loc["City due date", "pct_late"], rf[("paid", "Paid on time")], 0.05)
+      and raw_late.loc["30 days from receipt (my assumption)", "pct_late"] == rf[("plain30", "Late against a plain 30 days")])
+
 # ---- files parse and every named column exists ----
 json.loads((P / "theme.json").read_text(encoding="utf-8"))
 check("theme.json parses", True)
@@ -124,7 +146,7 @@ for f in ["measures.dax", "build_guide.md", "expected_values.md"]:
     if not path.exists():
         print(f"SKIP {f} not written yet")
         continue
-    refs = set(re.findall(r"\b(dim_customer|dim_date|fact_order|fact_invoice|fact_payment|scenario_results|Stage)\[(\w+)\]",
+    refs = set(re.findall(r"\b(dim_customer|dim_date|fact_order|fact_invoice|fact_payment|scenario_results|real_compare|real_facts|Stage)\[(\w+)\]",
                           path.read_text(encoding="utf-8")))
     bad = sorted(f"{t}[{c}]" for t, c in refs if c not in cols[t] and c not in calc)
     check(f"{f} column references exist", not bad, f"{len(refs)} refs, bad {bad}")

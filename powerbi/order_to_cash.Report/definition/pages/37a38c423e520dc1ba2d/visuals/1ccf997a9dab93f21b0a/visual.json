@@ -45,7 +45,8 @@
                 }
               },
               "queryRef": "scenario_results.H1 Days Saved (30-seed mean)",
-              "nativeQueryRef": "H1 Days Saved (30-seed mean)"
+              "nativeQueryRef": "H1 Days Saved (30-seed mean)",
+              "displayName": "Days saved"
             }
           ]
         }
@@ -272,7 +273,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Order-to-cash days saved vs the 2.0 needed (30-seed mean)'"
+                  "Value": "'Days saved per order vs the 2.0 needed (average of 30 simulated years)'"
                 }
               }
             },

@@ -1,0 +1,12 @@
+item,value
+Suppliers in the extract,190.0
+Suppliers with at least one late invoice,38.0
+Late invoices,678.0
+% of late invoices from the one supplier with most late invoices,66.2
+% of that supplier's own invoices that were late,26.8
+% of all late days from that supplier,56.2
+% of late invoices from the top 5 suppliers,87.0
+"% of invoices late, without that supplier",4.3
+"% of invoices over 30 days late, without that supplier",1.9
+"Mean days paid late, all invoices, without that supplier",2.7
+That supplier's share of all invoices (%),24.0

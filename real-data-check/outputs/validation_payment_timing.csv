@@ -1,0 +1,4 @@
+payment_method,invoices,median_days_paid_vs_due,earliest,pct_paid_1_to_7_days_before_due,pct_paid_on_due_date,pct_paid_after_due,latest
+CHECK,4256,-4.0,-8.0,78.1,7.5,14.3,791.0
+EFT,2725,-2.0,-22.0,94.1,2.9,2.5,239.0
+ALL,6981,-2.0,-22.0,84.3,5.7,9.7,791.0

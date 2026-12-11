@@ -1,0 +1,11 @@
+po_pattern,po_prefix,invoices,median_po_to_invoice_days,p90_po_to_invoice_days,po_dated_after_invoice
+Invoice spans several POs,BPO,241,26.0,113.0,1
+Invoice spans several POs,CPO,1217,17.0,106.0,23
+Invoice spans several POs,OPO,3,11.0,229.4,0
+PO has several invoices,BPO,282,9.5,82.3,35
+PO has several invoices,CPO,2306,16.0,105.0,18
+PO has several invoices,OPO,30,66.0,182.5,0
+PO has this one invoice,BPO,790,5.0,47.1,35
+PO has this one invoice,CPO,2069,10.0,72.2,51
+PO has this one invoice,EPO,1,1.0,1.0,0
+PO has this one invoice,OPO,42,68.5,254.7,2

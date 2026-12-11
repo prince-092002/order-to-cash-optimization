@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "30-seed mean = average of seeds 1 to 30. Seed 1 = the published dataset. Only the medium scenario is the pre-registered test (H1 and H3); low and high are context. Parameters were fixed before any TO-BE run; AS-IS results had been seen.",
+                    "value": "Each result is the average of 30 simulated years. Only the Expected scenario is the test (speed and safety); Cautious and Optimistic are for context. The scenario settings were fixed before the new process was simulated; results for the current process had already been seen.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "fontFamily": "Segoe UI"

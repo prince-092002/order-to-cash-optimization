@@ -1,0 +1,18 @@
+item,value
+Lines in the extract,28791.0
+Invoices (supplier + invoice number),6982.0
+Suppliers,190.0
+Dollars on the goods lines,37030778.0
+Invoices with more than one line,4011.0
+Most lines on one invoice,180.0
+Invoices whose lines carry more than one receipt date,533.0
+Invoices spread over more than one PO,1461.0
+"Invoices that also hold non-goods lines (services, freight, tax)",2584.0
+Invoices with a total of zero or less (left out),1.0
+Invoices analysed,6981.0
+Duplicate invoice-line keys,1.0
+Invoices with due date before receipt date,0.0
+Invoices paid before receipt date,0.0
+Invoices with PO dated after the invoice,165.0
+Invoices paid more than 365 days after receipt,19.0
+One-off orders (used for order-to-invoice),2018.0

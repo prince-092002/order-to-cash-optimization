@@ -45,7 +45,8 @@
                 }
               },
               "queryRef": "scenario_results.H3 Missed-exception Rate (30-seed mean)",
-              "nativeQueryRef": "H3 Missed-exception Rate (30-seed mean)"
+              "nativeQueryRef": "H3 Missed-exception Rate (30-seed mean)",
+              "displayName": "Later problems"
             }
           ]
         }
@@ -272,7 +273,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Auto-approved orders later found to be exceptions (30-seed mean)'"
+                  "Value": "'Approved orders that later had a problem (average of 30 simulated years)'"
                 }
               }
             },

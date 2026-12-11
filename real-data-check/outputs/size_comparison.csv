@@ -1,0 +1,3 @@
+size_band,invoices,pct_of_invoices,pct_of_dollars,median_invoice_total,median_terms_days,mean_terms_days,median_paid_vs_due,pct_late,pct_over_30_days_late,mean_late_days_all,pct_late_vs_30_day_standard,median_invoice_to_paid,mean_invoice_to_paid,one_off_orders,median_order_to_invoice_one_off,mean_order_to_invoice_one_off,median_order_to_paid_one_off,mean_order_to_paid_one_off
+"Up to $2,500",4484,64.2,7.0,562.14,29.0,33.2,-2.0,11.3,5.1,5.9,26.8,26.0,36.0,1192,7.0,21.1,36.0,52.9
+"Over $2,500",2497,35.8,93.0,6312.26,28.0,37.0,-2.0,6.9,3.1,2.6,23.8,25.0,36.6,826,23.0,47.3,56.0,79.2

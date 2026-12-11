@@ -1,0 +1,11 @@
+category_group,size_band,invoices,median_terms_days,median_paid_vs_due,pct_late,mean_late_days_all,one_off_orders,median_order_to_invoice_one_off
+Electrical,"Up to $2,500",1166,26.0,-4.0,27.4,12.2,297,7.0
+Electrical,"Over $2,500",674,26.0,-4.0,18.2,6.6,185,21.0
+Hardware,"Up to $2,500",1322,30.0,-2.0,6.0,3.9,346,6.0
+Hardware,"Over $2,500",505,30.0,-2.0,2.4,0.7,185,15.0
+Heating and cooling,"Up to $2,500",151,25.0,-3.0,4.0,1.2,133,29.0
+Heating and cooling,"Over $2,500",332,25.0,-2.0,6.6,3.0,212,46.0
+Plumbing and pipe,"Up to $2,500",633,30.0,-4.0,9.0,7.0,117,42.0
+Plumbing and pipe,"Over $2,500",469,15.0,-2.0,0.9,0.6,108,49.0
+Tools,"Up to $2,500",1212,30.0,-2.0,3.5,2.0,299,2.0
+Tools,"Over $2,500",517,30.0,-2.0,2.3,0.8,136,5.0

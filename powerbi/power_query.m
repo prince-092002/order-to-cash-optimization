@@ -1,4 +1,4 @@
-// power_query.m: Power Query (M) for the Order-to-Cash report. This file holds 7 separate queries.
+// power_query.m: Power Query (M) for the Order-to-Cash report. This file holds 9 separate queries.
 // In Power BI Desktop: Home > Transform data > New Source > Blank Query > Advanced Editor,
 // paste ONE block (from its "// ===== name =====" line down to the next banner), then rename the query
 // to the name in the banner. Create FolderPath first (block 1). Every other query reads it.
@@ -99,3 +99,25 @@ let
     WithOrder = Table.AddColumn(TobeOnly, "ScenarioOrder", each if [scenario] = "low" then 1 else if [scenario] = "medium" then 2 else 3, Int64.Type)  // sort key: low, medium, high
 in
     WithOrder
+
+
+// ===== real_compare =====  (page 3 table: average days, my model against real City of Los Angeles invoices)
+let
+    Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\real_compare.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+    Typed = Table.TransformColumnTypes(Blanks, {
+        {"step", type text}, {"step_order", Int64.Type}, {"my_model", type number}, {"los_angeles", type number}}, "en-US")
+in
+    Typed
+
+
+// ===== real_facts =====  (page 3 charts and text: one row per number from the real-data check; chart groups the rows)
+let
+    Source = Csv.Document(File.Contents(Text.TrimEnd(FolderPath, "\") & "\real_facts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+    Typed = Table.TransformColumnTypes(Blanks, {
+        {"chart", type text}, {"label", type text}, {"value", type number}, {"label_order", Int64.Type}}, "en-US")
+in
+    Typed
