@@ -1,0 +1,12 @@
+name,conservative,base,optimistic,unit,label,source
+review_minutes_median,10,20,39,minutes,Illustrative assumption,"No public source. 39 is the original model's value, raised from 30 after early results were seen, so it is treated as the top of the range"
+staff_cost_per_hour,36.73,36.73,36.73,USD per hour,Verified,"Office and administrative support, private industry, pay plus benefits. US Bureau of Labor Statistics, Employer Costs for Employee Compensation, June 2026, Table 4. https://www.bls.gov/news.release/ecec.htm"
+analyst_cost_per_hour,88.63,88.63,88.63,USD per hour,Verified,"Management, business and financial, private industry, pay plus benefits. Same table"
+benefit_realization_rate,0.25,0.50,0.75,share,Illustrative assumption,"Share of released time put to useful work. No public source"
+build_hours,400,240,120,hours,Illustrative assumption,"Analyst time to connect the flow to an order system, test it and set it up"
+staff_training_hours,40,24,16,hours,Illustrative assumption,"Staff time for training and acceptance testing"
+support_hours_per_year,120,80,40,hours per year,Illustrative assumption,"Analyst time to maintain and monitor the flow"
+user_licences,5,5,5,users,Illustrative assumption,"Order Desk, Credit Controller and Finance Controller users"
+licence_price_per_user_month,15.00,15.00,15.00,USD per user per month,Verified,"Power Automate Premium US list price, paid yearly, December 2026. https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing"
+unattended_licences,1,1,0,licences,Illustrative assumption,"One licence to run the flow without a person starting it"
+unattended_price_per_month,150.00,150.00,150.00,USD per month,Verified,"Power Automate Process US list price, paid yearly, December 2026. Same page"

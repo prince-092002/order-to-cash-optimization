@@ -1,0 +1,199 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_DupHold" targetNamespace="http://example.org/o2c/bpmn">
+  <bpmn:collaboration id="Collaboration_DupHold">
+    <bpmn:participant id="Participant_DupHold" name="Duplicate hold (later improvement)" processRef="Process_DupHold" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_DupHold" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_DupHold">
+      <bpmn:lane id="Lane_DupHold_system" name="Approval system">
+        <bpmn:flowNodeRef>Event_start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_gw1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_normal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_inv</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DupHold_od" name="Order Desk (Credit Controller if flagged)">
+        <bpmn:flowNodeRef>Activity_decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_tmr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_gw2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_rej</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_pend</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_DupHold_fc" name="Finance Controller">
+        <bpmn:flowNodeRef>Activity_esc</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Event_start" name="Order received">
+      <bpmn:outgoing>Flow_start_gw1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_gw1" name="Same customer, PO, value as earlier?">
+      <bpmn:incoming>Flow_start_gw1</bpmn:incoming>
+      <bpmn:outgoing>Flow_gw1_normal</bpmn:outgoing>
+      <bpmn:outgoing>Flow_gw1_inv</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_normal" name="Normal approval rule">
+      <bpmn:incoming>Flow_gw1_normal</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Activity_inv" name="Duplicate investigation: order held">
+      <bpmn:incoming>Flow_gw1_inv</bpmn:incoming>
+      <bpmn:outgoing>Flow_inv_decide</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_decide" name="Person decides; name, reason and time recorded">
+      <bpmn:incoming>Flow_inv_decide</bpmn:incoming>
+      <bpmn:outgoing>Flow_decide_gw2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:boundaryEvent id="Event_tmr" name="1 working day" attachedToRef="Activity_decide" cancelActivity="true">
+      <bpmn:documentation>1 working day (Mon-Fri, same clock time; weekend orders start 00:00 Monday). Breach escalates to the Finance Controller.</bpmn:documentation>
+      <bpmn:outgoing>Flow_tmr_esc</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">1 working day (Mon-Fri, same clock time; weekend orders start 00:00 Monday)</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:task id="Activity_esc" name="Escalate; hold stays until a decision is recorded">
+      <bpmn:incoming>Flow_tmr_esc</bpmn:incoming>
+      <bpmn:outgoing>Flow_esc_gw2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_gw2" name="Duplicate?">
+      <bpmn:incoming>Flow_decide_gw2</bpmn:incoming>
+      <bpmn:incoming>Flow_esc_gw2</bpmn:incoming>
+      <bpmn:outgoing>Flow_gw2_rej</bpmn:outgoing>
+      <bpmn:outgoing>Flow_gw2_pend</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_rej" name="Rejected after review">
+      <bpmn:incoming>Flow_gw2_rej</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Event_pend" name="Pending review">
+      <bpmn:incoming>Flow_gw2_pend</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_start_gw1" sourceRef="Event_start" targetRef="Gateway_gw1" />
+    <bpmn:sequenceFlow id="Flow_gw1_normal" sourceRef="Gateway_gw1" targetRef="Event_normal" name="No" />
+    <bpmn:sequenceFlow id="Flow_gw1_inv" sourceRef="Gateway_gw1" targetRef="Activity_inv" name="Yes" />
+    <bpmn:sequenceFlow id="Flow_inv_decide" sourceRef="Activity_inv" targetRef="Activity_decide" />
+    <bpmn:sequenceFlow id="Flow_decide_gw2" sourceRef="Activity_decide" targetRef="Gateway_gw2" />
+    <bpmn:sequenceFlow id="Flow_tmr_esc" sourceRef="Event_tmr" targetRef="Activity_esc" />
+    <bpmn:sequenceFlow id="Flow_esc_gw2" sourceRef="Activity_esc" targetRef="Gateway_gw2" />
+    <bpmn:sequenceFlow id="Flow_gw2_rej" sourceRef="Gateway_gw2" targetRef="Event_rej" name="Yes" />
+    <bpmn:sequenceFlow id="Flow_gw2_pend" sourceRef="Gateway_gw2" targetRef="Event_pend" name="No" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_DupHold">
+    <bpmndi:BPMNPlane id="Plane_DupHold" bpmnElement="Collaboration_DupHold">
+      <bpmndi:BPMNShape id="Participant_DupHold_di" bpmnElement="Participant_DupHold" isHorizontal="true">
+        <dc:Bounds x="20" y="20" width="1074" height="550" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DupHold_system_di" bpmnElement="Lane_DupHold_system" isHorizontal="true">
+        <dc:Bounds x="50" y="20" width="1044" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DupHold_od_di" bpmnElement="Lane_DupHold_od" isHorizontal="true">
+        <dc:Bounds x="50" y="240" width="1044" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_DupHold_fc_di" bpmnElement="Lane_DupHold_fc" isHorizontal="true">
+        <dc:Bounds x="50" y="460" width="1044" height="110" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_start_di" bpmnElement="Event_start">
+        <dc:Bounds x="146" y="167" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="109" y="148" width="110" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_gw1_di" bpmnElement="Gateway_gw1">
+        <dc:Bounds x="282" y="163" width="44" height="44" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="249" y="210" width="110" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_normal_di" bpmnElement="Event_normal">
+        <dc:Bounds x="426" y="57" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="389" y="96" width="110" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_inv_di" bpmnElement="Activity_inv">
+        <dc:Bounds x="384" y="149" width="120" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_decide_di" bpmnElement="Activity_decide">
+        <dc:Bounds x="524" y="259" width="120" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_tmr_di" bpmnElement="Event_tmr">
+        <dc:Bounds x="566" y="313" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="458" y="329" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_esc_di" bpmnElement="Activity_esc" bioc:fill="#fde8d0" bioc:stroke="#c2540a">
+        <dc:Bounds x="664" y="479" width="120" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_gw2_di" bpmnElement="Gateway_gw2">
+        <dc:Bounds x="842" y="273" width="44" height="44" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="809" y="253" width="110" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_rej_di" bpmnElement="Event_rej">
+        <dc:Bounds x="986" y="277" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="949" y="316" width="110" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_pend_di" bpmnElement="Event_pend">
+        <dc:Bounds x="986" y="387" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="949" y="426" width="110" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_start_gw1_di" bpmnElement="Flow_start_gw1">
+        <di:waypoint x="182" y="185" />
+        <di:waypoint x="282" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw1_normal_di" bpmnElement="Flow_gw1_normal">
+        <di:waypoint x="304" y="163" />
+        <di:waypoint x="304" y="75" />
+        <di:waypoint x="426" y="75" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="309" y="143" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw1_inv_di" bpmnElement="Flow_gw1_inv">
+        <di:waypoint x="326" y="185" />
+        <di:waypoint x="384" y="185" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="332" y="169" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_inv_decide_di" bpmnElement="Flow_inv_decide">
+        <di:waypoint x="504" y="185" />
+        <di:waypoint x="514" y="185" />
+        <di:waypoint x="514" y="295" />
+        <di:waypoint x="524" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_decide_gw2_di" bpmnElement="Flow_decide_gw2">
+        <di:waypoint x="644" y="295" />
+        <di:waypoint x="842" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_tmr_esc_di" bpmnElement="Flow_tmr_esc">
+        <di:waypoint x="584" y="349" />
+        <di:waypoint x="584" y="515" />
+        <di:waypoint x="664" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_esc_gw2_di" bpmnElement="Flow_esc_gw2">
+        <di:waypoint x="784" y="515" />
+        <di:waypoint x="813" y="515" />
+        <di:waypoint x="813" y="295" />
+        <di:waypoint x="842" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw2_rej_di" bpmnElement="Flow_gw2_rej">
+        <di:waypoint x="886" y="295" />
+        <di:waypoint x="986" y="295" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="892" y="279" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gw2_pend_di" bpmnElement="Flow_gw2_pend">
+        <di:waypoint x="864" y="317" />
+        <di:waypoint x="864" y="405" />
+        <di:waypoint x="986" y="405" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="869" y="323" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

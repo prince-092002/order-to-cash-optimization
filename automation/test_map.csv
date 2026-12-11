@@ -1,0 +1,37 @@
+case_name,order_id,requirement_id,what it proves
+valid below limit,PAD-001,PA-01,"Valid order under 2,500 with credit data is Auto-approved"
+exactly 2500.00,PAD-002,PA-01,The limit is inclusive: 2500.00 is auto-approved
+2500.01 above limit,PAD-003,PA-02,One cent over goes to Pending review with VALUE_OVER_LIMIT
+flagged,PAD-004,PA-02,"Entry flag Y goes to Pending review, role Credit Controller"
+missing credit,PAD-005,PA-02,Blank credit limit gives NO_CREDIT_DATA
+suspected duplicate unresolved,PAD-006,PA-03;DH-01,"Same customer, PO and value as an earlier order is held"
+confirmed duplicate,PAD-008,PA-05;DH-03,Confirmed duplicate is Rejected after review
+cleared duplicate then approved,PAD-010,PA-05;DH-04,Not a duplicate plus Approve gives Approved after review
+cleared duplicate not yet approved,PAD-012,DH-04,Not a duplicate alone gives Pending review with DUPLICATE kept
+missing value,PAD-013,PA-04;DH-06,"Blank value is On hold, bad value"
+negative value,PAD-014,PA-04,"Negative value is On hold, bad value"
+invalid data type,PAD-015,PA-04,"Text in the value column is On hold, bad value"
+multiple exceptions,PAD-016,PA-02,All matching reasons are listed in the fixed order
+manual approval,PAD-017,PA-05,Complete Approve gives Approved after review with name and reason
+manual rejection,PAD-018,PA-05,Complete Reject gives Rejected after review
+unresolved manual review,PAD-003,PA-02;PA-07,Pending review with no decision stays Pending review
+release of unresolved duplicate (Approve only),PAD-020,PA-06;DH-05,Approve cannot release an unresolved duplicate
+"repeated order id, first row",PAD-021 (row 22),PA-04;DH-06,"Id on two rows puts both On hold, reported with row number"
+"repeated order id, second row",PAD-021 (row 23),PA-04;DH-06,"Id on two rows puts both On hold, reported with row number"
+missing id,ROW-24,PA-04;DH-06,Blank id is reported as ROW-<Excel row> and held
+missing customer,PAD-022,PA-04,Blank customer is On hold
+approve on an On hold order,PAD-022,PA-06;DH-06,Decision refused: fix the data first
+missing PO (N/A token),PAD-023,PA-04,N/A counts as missing
+bad time,PAD-024,PA-04;DH-06,2026-13-40 10:00 is not a real time
+out-of-sequence time,PAD-025,PA-04,Time before an earlier row is On hold
+bad flag,PAD-026,PA-04,Flag other than Y or N is On hold
+copy of an On hold order,PAD-027,PA-03;DH-01,Duplicates are matched against on-hold rows too
+value 100.005,PAD-028,PA-04;DH-06,"Finer than a cent is invalid, not rounded"
+contradictory decisions approve+reject,PAD-029,PA-06,"Both decisions refused, order stays Pending review"
+contradictory verdicts confirmed+not duplicate,PAD-031,DH-02;PA-06,"Both verdicts refused, order stays held"
+incomplete decision: no reason,PAD-032,DH-02,Ignored with incomplete note
+incomplete decision: SYSTEM-AUTO,PAD-033,DH-02,SYSTEM-AUTO cannot decide
+incomplete decision: time before order,PAD-034,DH-02,Decision time before order time is ignored
+duplicate differing in case and spaces,PAD-036,PA-03;DH-01,PO case and padding are ignored; 1500 equals 1500.00
+duplicate and flagged,PAD-038,PA-02;PA-03,"FLAGGED; DUPLICATE, Credit Controller"
+decision on auto-approved order,PAD-001,PA-01;PA-07,"A later Reject is ignored, status unchanged"

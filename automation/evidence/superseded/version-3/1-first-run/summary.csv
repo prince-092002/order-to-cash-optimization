@@ -1,0 +1,2 @@
+run_id,started_ts,finished_ts,orders_read,auto_approved,pending_review,approved_after_review,rejected_after_review,on_hold,duplicate_investigation,already_final_skipped
+RUN-20261211-002054,2026-12-11 00:20:54,2026-12-11 00:21:11,40,9,9,2,2,12,6,0

@@ -8,6 +8,8 @@ The rule must approve an order automatically only when all four conditions hold.
 
 A flagged order must never be approved automatically. An order without credit information goes to a person. A copy of an order is never approved automatically, and a person rejects it with the reason logged.
 
+A later improvement, kept apart from the original test, would hold every suspected copy until a person records a decision, so no copy can be released without one. It is built and tested, but nobody has approved it. See section 15 of the [requirements document](../docs/requirements.md).
+
 Every decision must be logged with the time, the approver and the reason. Each invoice must link to exactly one order, and each payment to exactly one invoice, so that cash can be matched. For every paid order, the five stage times must add up to the total time, with no gap. The report must show the average days in each stage and name the largest part the company can control.
 
 ## Should have

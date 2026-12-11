@@ -90,7 +90,9 @@ def _full_run(config):
     return not config.option.keyword and not config.option.markexpr and all(Path(a).resolve() == ROOT for a in config.args or [str(ROOT)])
 
 
-def pytest_sessionfinish(session):
+def pytest_sessionfinish(session, exitstatus):
+    if session.config.option.collectonly or exitstatus not in (0, 1) or session.shouldfail or session.shouldstop:
+        return  # nothing ran, or the run was cut short: keep the saved results
     if not _full_run(session.config) or not any(i.nodeid.endswith("test_traceability.py::test_traceability") for i in ITEMS):
         return
     reqs = parse_requirements()

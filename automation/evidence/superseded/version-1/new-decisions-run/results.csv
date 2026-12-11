@@ -1,0 +1,41 @@
+order_id,status,reason,role,updated_ts
+PAD-001,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:02:58
+PAD-002,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:03:11
+PAD-003,Approved after review,Approved by Order Desk 1: Budget confirmed,Order Desk,2026-12-10 20:22:23
+PAD-004,Pending review,FLAGGED,Credit Controller,2026-12-10 20:03:51
+PAD-005,Pending review,NO_CREDIT_DATA,Order Desk,2026-12-10 20:04:10
+PAD-006,Rejected after review,Confirmed duplicate,Order Desk,2026-12-10 20:22:23
+PAD-007,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:04:43
+PAD-008,Rejected after review,Confirmed duplicate,Order Desk,2026-12-10 20:05:07
+PAD-009,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:05:20
+PAD-010,Approved after review,Approved by Order Desk 1: Customer confirmed second order,Order Desk,2026-12-10 20:05:49
+PAD-011,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:06:01
+PAD-012,Rejected after review,Rejected by Order Desk 1: No longer needed,Order Desk,2026-12-10 20:22:23
+PAD-013,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:22:23
+PAD-014,On hold,INVALID_DATA: bad value,Order Desk,2026-12-10 20:07:10
+PAD-015,On hold,INVALID_DATA: bad value,Order Desk,2026-12-10 20:07:32
+PAD-016,Pending review,VALUE_OVER_LIMIT; FLAGGED; NO_CREDIT_DATA,Credit Controller,2026-12-10 20:07:58
+PAD-017,Approved after review,Approved by Credit Controller 1: Credit terms confirmed,Order Desk,2026-12-10 20:08:28
+PAD-018,Rejected after review,Rejected by Credit Controller 1: Over agreed limit,Order Desk,2026-12-10 20:09:00
+PAD-019,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:09:16
+PAD-020,Approved after review,Approved by Order Desk 1: Looks fine,Order Desk,2026-12-10 20:22:24
+PAD-021 (row 22),On hold,INVALID_DATA: order id repeated,Order Desk,2026-12-10 20:10:11
+PAD-021 (row 23),On hold,INVALID_DATA: order id repeated,Order Desk,2026-12-10 20:10:34
+ROW-24,On hold,INVALID_DATA: order id missing,Order Desk,2026-12-10 20:10:48
+PAD-022,On hold,INVALID_DATA: customer missing | decision refused: fix the data first,Order Desk,2026-12-10 20:11:15
+PAD-023,On hold,INVALID_DATA: PO missing,Order Desk,2026-12-10 20:11:39
+PAD-024,On hold,INVALID_DATA: bad time,Order Desk,2026-12-10 20:12:02
+PAD-025,On hold,INVALID_DATA: time out of sequence,Order Desk,2026-12-10 20:12:26
+PAD-026,On hold,INVALID_DATA: bad flag,Order Desk,2026-12-10 20:12:50
+PAD-027,Duplicate investigation,DUPLICATE,Order Desk,2026-12-10 20:13:10
+PAD-028,On hold,INVALID_DATA: bad value,Order Desk,2026-12-10 20:13:28
+PAD-029,Pending review,VALUE_OVER_LIMIT | decision refused: contradictory,Order Desk,2026-12-10 20:13:56
+PAD-030,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:14:09
+PAD-031,Duplicate investigation,DUPLICATE | decision refused: contradictory,Order Desk,2026-12-10 20:14:35
+PAD-032,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk,2026-12-10 20:14:59
+PAD-033,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk,2026-12-10 20:15:23
+PAD-034,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk,2026-12-10 20:15:45
+PAD-035,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:15:57
+PAD-036,Duplicate investigation,DUPLICATE,Order Desk,2026-12-10 20:16:16
+PAD-037,Auto-approved,All four conditions met,SYSTEM-AUTO,2026-12-10 20:16:28
+PAD-038,Pending review,FLAGGED; DUPLICATE,Credit Controller,2026-12-10 20:22:24

@@ -10,7 +10,7 @@ The 17 UAT cases check rule behaviour, the published dataset (seed 1) and the 30
 |---|---|---|
 | UAT cases | 17: 16 pass, 1 partial | [uat/uat_cases.csv](../uat/uat_cases.csv) |
 | Acceptance criteria | 26: 25 pass, 1 partial (AC-08) | [outputs/traceability.csv](../outputs/traceability.csv) |
-| Automated tests | 74 in total, all passing: 68 on the model and 6 on the real-records check | [outputs/test_results.txt](../outputs/test_results.txt), [real-data-check/test_real_data.py](../real-data-check/test_real_data.py) |
+| Automated tests | 156 in total, all passing | [testing/README.md](../testing/README.md) |
 
 By persona: Credit Controller 5 cases (all pass), AR Clerk 4 (UAT-06 partial, the rest pass), Finance Controller 5 (all pass), Sales Manager 3 (all pass).
 
@@ -26,6 +26,8 @@ In the published dataset there are 34 duplicate orders:
 The missed duplicate was still sent to the manual queue. It was never auto-approved.
 
 Across 30 seeds, the traceability note records 51 missed duplicates out of 1,106. The 95% catch rate is an assumption. It is held fixed, not tuned.
+
+A later duplicate hold is described in [duplicate-control/README.md](../duplicate-control/README.md). It is separate from these cases, and AC-08 stays partial.
 
 ## Inspection-only criteria
 
@@ -43,6 +45,6 @@ No stakeholder has reviewed or signed off these results. The roles in the RACI a
 
 - Cases: [uat/uat_cases.csv](../uat/uat_cases.csv)
 - Traceability: [outputs/traceability.csv](../outputs/traceability.csv)
-- Test log: [outputs/test_results.txt](../outputs/test_results.txt)
+- Test log of the original 74 tests: [outputs/test_results.txt](../outputs/test_results.txt)
 - Tests: [tests/](../tests/)
 - Requirements: [docs/requirements.md](requirements.md)

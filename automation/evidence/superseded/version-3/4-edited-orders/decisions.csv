@@ -1,0 +1,24 @@
+order_id,decision,reason,decided_by,decided_ts
+PAD-001,Reject,Customer cancelled,Order Desk 1,2026-03-03 09:00
+PAD-008,Confirmed duplicate,Same PO and value as PAD-007,Order Desk 1,2026-03-03 09:00
+PAD-010,Not a duplicate,Separate shipment confirmed,Order Desk 1,2026-03-03 09:00
+PAD-010,Approve,Customer confirmed second order,Order Desk 1,2026-03-03 09:00
+PAD-012,Not a duplicate,Different delivery site,Order Desk 1,2026-03-03 09:00
+PAD-017,Approve,Credit terms confirmed,Credit Controller 1,2026-03-03 09:00
+PAD-018,Reject,Over agreed limit,Credit Controller 1,2026-03-03 09:00
+PAD-020,Approve,Looks fine,Order Desk 1,2026-03-03 09:00
+PAD-022,Approve,Checked by phone,Order Desk 1,2026-03-03 09:00
+PAD-029,Approve,Within tolerance,Credit Controller 1,2026-03-03 09:00
+PAD-029,Reject,Over limit,Credit Controller 1,2026-03-03 09:00
+PAD-031,Confirmed duplicate,Same order,Order Desk 1,2026-03-03 09:00
+PAD-031,Not a duplicate,Different site,Order Desk 1,2026-03-03 09:00
+PAD-032,Approve,,Order Desk 1,2026-03-03 09:00
+PAD-033,Approve,Fine,SYSTEM-AUTO,2026-03-03 09:00
+PAD-034,Approve,Fine,Order Desk 1,2026-03-01 09:00
+PAD-003,Approve,Budget confirmed,Order Desk 1,2026-03-04 09:00
+PAD-006,Confirmed duplicate,Sent twice by mistake,Order Desk 1,2026-03-04 09:00
+PAD-012,Reject,No longer needed,Order Desk 1,2026-03-04 09:00
+PAD-020,Not a duplicate,Second delivery confirmed,Order Desk 1,2026-03-04 09:00
+PAD-038,Not a duplicate,Separate job,Credit Controller 1,2026-03-04 09:00
+PAD-036,Approve,Looks different now,Order Desk 1,2026-03-05 09:00
+PAD-020,Approve,Confirmed after the check,Order Desk 1,2026-03-05 09:00

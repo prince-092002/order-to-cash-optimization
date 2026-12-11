@@ -15,7 +15,7 @@ The model's numbers and tests are unchanged by the real-records check.
 
 A portfolio project asking whether rule-based order approval would shorten order-to-cash enough to justify a pilot, and where the process loses the most time. The company is fictional (a mid-size Chicago wholesale distributor) and its data is synthetic.
 
-Status: analysis, process maps and the real-records check are done. The Power BI report has three pages. The Power Automate flow is designed, not built. UAT is not signed off, and no real stakeholder has reviewed the work.
+Status: analysis, process maps and the real-records check are done. The Power BI report has three pages. The connected Power Automate flow is designed, not built; a local prototype has run on made-up orders. UAT is not signed off, and no real stakeholder has reviewed the work.
 
 ## Pass marks
 
@@ -33,8 +33,8 @@ A pilot needs H1 and H3 to pass. Two as-is values changed after a first look; se
 2. **Process maps:** AS-IS and TO-BE BPMN, with the rule written as decision tables and Power Automate steps. [process/](../process/)
 3. **Synthetic data:** about 2,500 orders over 12 months, with planted problems (name casing, two date formats, blanks, duplicates). [generate.py](../src/generate.py), [parameters.csv](../config/parameters.csv)
 4. **Cleaning and KPIs:** SQLite queries. [sql/](../sql/)
-5. **Scenarios:** a simulator runs 30 seeds for low, medium and high. Only medium is pre-registered. [simulate.py](../src/simulate.py)
-6. **Tests:** 74 pytest tests (68 on the model, 6 on the real records), all passing. A mutation check seeded 14 faults; all 14 were caught. [test_results.txt](../outputs/test_results.txt)
+5. **Scenarios:** a simulator runs 30 seeds for low, medium and high. Only medium is the test. [simulate.py](../src/simulate.py)
+6. **Tests:** 156 pytest tests, all passing. Two mutation checks seeded 35 faults in temporary copies; all 35 were caught. See [testing/](../testing/README.md)
 7. **Power BI:** DAX, Power Query M and [expected values](../powerbi/expected_values.md)
 8. **UAT:** 17 cases from stakeholder roles; 16 pass, 1 partial. [uat_cases.csv](../uat/uat_cases.csv), [uat_results.md](uat_results.md)
 
@@ -96,9 +96,10 @@ Screenshots: [page1.png](../powerbi/screenshots/page1.png), [page2.png](../power
 
 ## Tests
 
-- `tests/`: 68 pytest tests.
+- `tests/`: 68 tests of the original model.
 - `real-data-check/test_real_data.py`: 6 tests.
-- Total: 74 (68 + 6), all passing ([test_results.txt](../outputs/test_results.txt)).
+- `duplicate-control/`, `financial-analysis/` and `testing/`: 82 tests of the later work.
+- Total: 156, all passing. [GitHub checks](../.github/workflows/checks.yml) rebuild everything and rerun them after each change. They cannot check Power BI or run the Power Automate flow.
 
 ## How to run it
 
@@ -112,13 +113,15 @@ python -m pytest -q
 
 Run `run_all.py` first, because the tests read its outputs. It takes about 2 minutes.
 
+The secondary business case runs separately with `python financial-analysis/business_case.py` (about 15 seconds). It reads `financial-analysis/assumptions.csv` and writes to `financial-analysis/outputs/`.
+
 ## Limitations and next steps
 
 - The company and data are fictional. Results show what the assumptions imply, not what a real company would save.
 - The as-is results were seen before the pass marks were frozen, so the H2 result was known in advance.
 - No public source exists for the 2,500 threshold, hidden-exception rates, review times, the SLA rescue rate or the duplicate match key.
-- AC-08 is partial: 1 of 34 duplicate orders was missed. Public holidays are ignored.
-- The Power Automate flow is designed, not built or tested. No real stakeholder has signed off.
+- AC-08 is partial: 1 of 34 duplicate orders was missed. Public holidays are ignored. A separate, later duplicate hold (CR-01) is described in [duplicate-control/README.md](../duplicate-control/README.md); it does not change AC-08 or the results.
+- The connected Power Automate flow is designed, not built. A local prototype was run on made-up orders, not tested with live data. No real stakeholder has signed off.
 
 Next steps:
 
