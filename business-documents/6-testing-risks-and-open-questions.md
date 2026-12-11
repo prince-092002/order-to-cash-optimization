@@ -4,7 +4,7 @@ The company and its data are fictional, apart from the real records below. Nobod
 
 ## Checks
 
-I ran 74 automated checks, 68 on the rules and figures and six on the real records, and all passed. Of 17 acceptance checks, 16 passed and one passed only in part. I also planted 14 deliberate faults to see whether the checks would notice, and they caught all 14.
+All 156 automated checks passed. Of 17 acceptance checks, 16 passed and one passed only in part. I also planted 35 deliberate faults to see whether the checks would notice. They missed three at first, so I added checks, and now all 35 are caught. The approval flow was run separately on 40 made-up orders. Its [test results](../automation/test_results.md) include the mistakes found and fixed.
 
 ## Pass marks
 
@@ -27,7 +27,7 @@ Limits:
 
 ## Risks and sign-off
 
-The hidden-problem rates, review times and the 2,500 dollar limit have no public source. The duplicate check (customer, PO number, value) would miss a real copy that differs in one. The approval flow is designed, not built. I do not know the real problem rate after approval, real review times, or what a trial would cost.
+The hidden-problem rates, review times and the 2,500 dollar limit have no public source. The duplicate check (customer, PO number, value) would miss a real copy that differs in one. A later duplicate hold (requirements section 15) would stop a copy from being released without a recorded decision, but a person could still clear one wrongly, and no stakeholder has approved it. The approval flow is designed; a local prototype has run on made-up orders, but the connected flow is not built. I do not know the real problem rate after approval, real review times, or what a trial would cost. The [secondary business case](../financial-analysis/README.md) shows how much depends on those review times.
 
 The Finance Controller is the proposed sponsor. No approval has been given.
 

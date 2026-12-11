@@ -1,0 +1,41 @@
+order_id,status,reason,role
+PAD-001,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-002,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-003,Pending review,VALUE_OVER_LIMIT,Order Desk
+PAD-004,Pending review,FLAGGED,Credit Controller
+PAD-005,Pending review,NO_CREDIT_DATA,Order Desk
+PAD-006,Duplicate investigation,DUPLICATE,Order Desk
+PAD-007,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-008,Rejected after review,Confirmed duplicate,Order Desk
+PAD-009,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-010,Approved after review,Approved by Order Desk 1: Customer confirmed second order,Order Desk
+PAD-011,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-012,Pending review,DUPLICATE,Order Desk
+PAD-013,On hold,INVALID_DATA: bad value,Order Desk
+PAD-014,On hold,INVALID_DATA: bad value,Order Desk
+PAD-015,On hold,INVALID_DATA: bad value,Order Desk
+PAD-016,Pending review,VALUE_OVER_LIMIT; FLAGGED; NO_CREDIT_DATA,Credit Controller
+PAD-017,Approved after review,Approved by Credit Controller 1: Credit terms confirmed,Order Desk
+PAD-018,Rejected after review,Rejected by Credit Controller 1: Over agreed limit,Order Desk
+PAD-019,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-020,Duplicate investigation,DUPLICATE | decision refused: duplicate not resolved,Order Desk
+PAD-021 (row 22),On hold,INVALID_DATA: order id repeated,Order Desk
+PAD-021 (row 23),On hold,INVALID_DATA: order id repeated,Order Desk
+ROW-24,On hold,INVALID_DATA: order id missing,Order Desk
+PAD-022,On hold,INVALID_DATA: customer missing | decision refused: fix the data first,Order Desk
+PAD-023,On hold,INVALID_DATA: PO missing,Order Desk
+PAD-024,On hold,INVALID_DATA: bad time,Order Desk
+PAD-025,On hold,INVALID_DATA: time out of sequence,Order Desk
+PAD-026,On hold,INVALID_DATA: bad flag,Order Desk
+PAD-027,Duplicate investigation,DUPLICATE,Order Desk
+PAD-028,On hold,INVALID_DATA: bad value,Order Desk
+PAD-029,Pending review,VALUE_OVER_LIMIT | decision refused: contradictory,Order Desk
+PAD-030,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-031,Duplicate investigation,DUPLICATE | decision refused: contradictory,Order Desk
+PAD-032,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk
+PAD-033,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk
+PAD-034,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk
+PAD-035,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-036,Duplicate investigation,DUPLICATE,Order Desk
+PAD-037,Auto-approved,All four conditions met,SYSTEM-AUTO
+PAD-038,Duplicate investigation,FLAGGED; DUPLICATE,Credit Controller

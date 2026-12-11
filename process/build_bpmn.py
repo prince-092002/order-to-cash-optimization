@@ -1,4 +1,4 @@
-"""Build the as-is and to-be BPMN 2.0 files and PNG images from one model, then verify the XML.
+"""Build the as-is, to-be and duplicate-hold BPMN 2.0 files and PNG images from one model, then verify the XML.
 
 Run: python process/build_bpmn.py
 Writes as-is/to-be .bpmn, full-map PNGs and README-size approval-phase PNGs.
@@ -133,6 +133,26 @@ TOBE = dict(
     stub=dict(key="stub", name="Approved: fulfilment follows (full map)", lane="system", col=11, row=0),
     stub_flow=("m1", "stub", "", "auto"),
     sub_title="Approval as proposed")
+
+# Later improvement (CR-01): a standalone map, kept apart from the as-is and to-be maps above.
+DUP = dict(
+    id="DupHold", title="Duplicate hold (later improvement)",
+    lanes=[("system", "Approval system", 2), ("od", "Order Desk (Credit Controller if flagged)", 2),
+           ("fc", "Finance Controller", 1)],
+    nodes=dict(
+        start=N("start", "Order received", "system", 0, 1),
+        gw1=N("gw", "Same customer, PO, value as earlier?", "system", 1, 1, lab="below"),
+        normal=N("end", "Normal approval rule", "system", 2),
+        inv=N("task", "Duplicate investigation: order held", "system", 2, 1),
+        decide=N("task", "Person decides; name, reason and time recorded", "od", 3),
+        tmr=N("timer", "1 working day", "od", 3, on="decide"),
+        esc=N("task", "Escalate; hold stays until a decision is recorded", "fc", 4, exc=True),
+        gw2=N("gw", "Duplicate?", "od", 5),
+        rej=N("end", "Rejected after review", "od", 6),
+        pend=N("end", "Pending review", "od", 6, 1)),
+    flows=[("start", "gw1", "", "auto"), ("gw1", "normal", "No", "vh"), ("gw1", "inv", "Yes", "auto"),
+           ("inv", "decide", "", "hvh"), ("decide", "gw2", "", "auto"), ("tmr", "esc", "", "vh"),
+           ("esc", "gw2", "", "hvh"), ("gw2", "rej", "Yes", "auto"), ("gw2", "pend", "No", "vh")])
 
 def approval_model(m):
     """README-size subset: nodes up to the approval decision plus a stub that points to the full map."""
@@ -436,4 +456,9 @@ if __name__ == "__main__":
         set_geo(rowh=124, cw=106, tw=94, th=84, font=9.6, wrapt=12, wrapl=14)
         layout(small)
         draw_png(small, OUT / f"{stem}-approval.png", "Approval phase only; later steps are in the full map")
+    set_geo()
+    layout(DUP)
+    build_xml(DUP).write(OUT / "duplicate-hold.bpmn", encoding="UTF-8", xml_declaration=True)
+    draw_png(DUP, OUT / "duplicate-hold.png", "")
+    ok &= verify(OUT / "duplicate-hold.bpmn")
     sys.exit(0 if ok else 1)

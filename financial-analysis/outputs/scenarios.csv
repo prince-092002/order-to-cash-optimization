@@ -1,0 +1,23 @@
+metric,unit,label,conservative,base,optimistic
+review_minutes_median,minutes,Illustrative assumption,10,20,39
+staff_cost_per_hour,USD per hour,Verified,36.73,36.73,36.73
+analyst_cost_per_hour,USD per hour,Verified,88.63,88.63,88.63
+benefit_realization_rate,share,Illustrative assumption,0.25,0.50,0.75
+build_hours,hours,Illustrative assumption,400,240,120
+staff_training_hours,hours,Illustrative assumption,40,24,16
+support_hours_per_year,hours per year,Illustrative assumption,120,80,40
+user_licences,users,Illustrative assumption,5,5,5
+licence_price_per_user_month,USD per user per month,Verified,15.00,15.00,15.00
+unattended_licences,licences,Illustrative assumption,1,1,0
+unattended_price_per_month,USD per month,Verified,150.00,150.00,150.00
+days_saved_to_cash,days,Modeled,0.2758,0.3348,0.8413
+hours_released,hours per year,Modeled,271.0,569.5,1136.6
+annual_financing_saving,USD per year,Modeled,343.04,416.49,1046.66
+capacity_benefit,USD per year,Modeled,2488.84,10459.03,31310.37
+annual_maintenance,USD per year,Modeled,13335.60,9790.40,4445.20
+implementation_cost,USD once,Modeled,36921.20,22152.72,11223.28
+annual_net_benefit,USD per year,Modeled,-10503.71,1085.12,27911.83
+first_year_roi_pct,percent,Modeled,-128.45,-95.10,148.70
+payback_months,months,Modeled,not recoverable,244.98,4.83
+three_year_cumulative,"USD, undiscounted",Modeled,-68432.34,-18897.37,72512.21
+one_time_cash_freed_working_capital_not_profit,USD once,Modeled,4900.64,5949.85,14952.28

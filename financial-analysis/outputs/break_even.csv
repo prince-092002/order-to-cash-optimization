@@ -1,0 +1,10 @@
+target,needed_variable,base_value,needed_value,status
+net benefit = 0,hours released per year,569.51,510.42,met at base
+net benefit = 0,benefit realization rate,0.5000,0.4481,met at base
+net benefit = 0,support hours per year,80.00,92.24,met at base
+payback in 12 months,hours released per year,569.51,1716.67,not reachable (more than all approver hours today)
+payback in 12 months,benefit realization rate,0.5000,1.5071,not reachable (above 100%)
+payback in 12 months,support hours per year,80.00,-157.70,not reachable (needs below 0 hours)
+three-year total = 0,hours released per year,569.51,912.50,reachable
+three-year total = 0,benefit realization rate,0.5000,0.8011,reachable
+three-year total = 0,support hours per year,80.00,8.93,reachable

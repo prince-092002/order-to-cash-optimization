@@ -34,4 +34,10 @@ Under the proposed rule, orders that meet all four conditions are approved at on
 
 [![The proposed approval step](../process/to-be-approval.png)](../process/to-be.png)
 
+## A later improvement: holding duplicates
+
+The proposed rule still relies on a person to notice a copy. A separate, later improvement would hold every suspected copy until a person records a decision, and an unanswered hold goes to the Finance Controller without being released. It is built and tested, but nobody has approved it, and it does not change the result above or the advice not to pilot.
+
+[![Duplicate hold, a later improvement](../process/duplicate-hold.png)](../process/duplicate-hold.png)
+
 Back to the [project README](../README.md). Previous: [3. Requirements](3-requirements.md). Next: [5. Options and recommendation](5-options-and-recommendation.md).

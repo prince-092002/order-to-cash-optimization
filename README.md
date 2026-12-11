@@ -1,6 +1,14 @@
-# Getting paid faster: should small orders skip manual approval?
+# Order-to-Cash Process Optimization
 
-*The short answer is not yet. It would bring the money in less than a day sooner, and small orders hold too little of the cash to matter much.*
+**Business Analysis, Process Redesign & Workflow Automation**
+
+## The 30-second version
+
+A distributor wants its money sooner. Should small, routine orders skip manual approval?
+
+**Not yet.** The change would bring cash in 0.84 days sooner, when it needed to save two. And 2.4% of the orders it approved would later have a problem, above the 1% limit. The better next step is to look at the company's own records and find where the wait really is.
+
+I mapped the process, tested the idea on a simulated company, checked it against 6,981 real invoices, built a working approval flow and costed it. The company is fictional. Where I use real records, I say so.
 
 ## What is order to cash?
 
@@ -8,7 +16,7 @@ Order to cash is everything that happens between a customer placing an order and
 
 ## What businesses use it for
 
-A sale isn't worth much until it is paid for. Finance teams follow this process to see how much money is tied up and when it will arrive, while operations teams use it to find where orders get stuck. Customers feel it too, every time an approval drags or an invoice is wrong.
+A sale isn't worth much until it is paid for. Finance teams use this process to see how much money is tied up and when it will arrive. Operations teams use it to find where orders get stuck.
 
 ## An example
 
@@ -25,11 +33,9 @@ A plumbing firm orders 900 dollars of copper pipe from a wholesale distributor.
 
 The distributor paid for that pipe long before day 0, and it is still waiting on day 45.
 
-The company here is fictional, a mid-size distributor in Chicago, and its figures come from a model I built. Where I use real records, I say so.
-
 ## The problem
 
-The distributor wants its money sooner. One idea is to let small, routine orders through without a person approving them. An order would qualify if it is 2,500 dollars or less, has no problem flagged, has credit information on file and isn't a copy of another order. It sounds sensible, but nobody knew how much time it would save or whether bad orders would slip by.
+The distributor, a mid-size firm in Chicago, has a person approve every order. One idea is to let an order straight through if it is 2,500 dollars or less, has no problem flagged, has credit information on file and isn't a copy of another order. It sounds sensible, but nobody knew how much time it would save or whether bad orders would slip by.
 
 ## The objective
 
@@ -37,7 +43,7 @@ Decide whether the idea is worth a trial. To earn one, it had to bring cash in a
 
 ## What I did
 
-I mapped how orders move today, wrote down what the new rule would have to do, and tested it on a simulated company over 30 made-up years. Then I checked the model against real life. The City of Los Angeles [publishes what it buys](https://controllerdata.lacity.org/d/pggv-e4fn) under an [open licence](https://creativecommons.org/licenses/by/4.0/), so I took a year of its plumbing, electrical, heating, hardware and tool purchases: 6,981 invoices from 190 suppliers. The city plays the customer, and its suppliers stand in for my distributor.
+I mapped how orders move today, wrote down what the new rule would have to do, and tested it on 30 made-up years of orders. Then I checked the model against real life. The City of Los Angeles [publishes what it buys](https://controllerdata.lacity.org/d/pggv-e4fn) under an [open licence](https://creativecommons.org/licenses/by/4.0/), so I took a year of its plumbing, electrical, heating, hardware and tool purchases: 6,981 invoices from 190 suppliers. The city plays the customer, and its suppliers stand in for my distributor.
 
 ## What I found
 
@@ -49,11 +55,11 @@ In my model, approval takes one day out of 46, so even a perfect rule couldn't s
 
 ### The rule falls short on both tests
 
-It saves 0.84 days, and 2.4% of the orders it approves later have a problem, such as a price dispute. Those orders have the same problems today, so the rule doesn't cause them, but it wouldn't catch them either.
+It saves 0.84 days, and 2.4% of the orders it approves later have a problem, such as a price dispute. In the model those orders have the same problems today, so the rule doesn't cause them, but it wouldn't catch them either.
 
-### Small orders are mostly paperwork
+### In the real records, small orders hold little of the money
 
-In the Los Angeles records, invoices of 2,500 dollars or less are 64% of the total but only 7% of the money. Speeding them up frees very little cash.
+In Los Angeles, invoices of 2,500 dollars or less are 64% of the total but only 7% of the money. My model was kinder to the idea, with small orders holding about 29%, and the rule still fell short.
 
 ![Invoices of up to 2,500 dollars are 64.2% of invoices and 7.0% of the money](real-data-check/images/small-orders.png)
 
@@ -67,13 +73,27 @@ My model pointed to late payment as the next thing to fix, but nine in ten of th
 | From invoice to due date | 34.5 | 34.6 |
 | Paid after the due date | 5.3 | 1.6 |
 
-The 31.8 days covers one-off orders only, and a few very slow ones pull it up: half took 11 days or less. That early wait may include approval as well as shipping and invoicing, and the records can't separate them.
+The comparison is rough. The 31.8 days covers one-off orders only, and a few slow ones pull it up: half took 11 days or less. It may include approval, which the records can't separate.
+
+### It wouldn't pay for itself soon
+
+My middle estimate is about 22,000 dollars to build and 1,100 dollars a year gained, which takes 20 years to pay back. With every guess in its favour it pays back in five months, and with every guess against it, never. The [business case](financial-analysis/README.md) explains why.
+
+## The flow I built
+
+I built the rule in Power Automate. It reads orders from Excel, approves the ones that meet all four conditions, marks the rest for a person, and records every decision.
+
+![Results sheet listing each order with its status, the reason and the person responsible](automation/evidence/screenshots/3-results.png)
+
+On 40 made-up orders, every result matched answers worked out separately. Testing and review caught five mistakes along the way, all fixed and [written up](automation/test_results.md). In one, an order of 2,500.40 dollars was approved because Excel displayed it as 2,500.
+
+The original design also let a duplicate order slip past a busy reviewer. Suspected duplicates are now [held](duplicate-control/README.md) until a person records a decision.
 
 ## What I recommend
 
-Keep approving orders as today, and spend nothing on late payment yet. Look at the company's own records first, and find out how long orders wait before they are invoiced and which customers really do pay late. That costs little and shows where the delay is.
+Keep approving orders as today, and spend nothing on late payment yet. Look at the company's own records first, to see how long orders wait before they are invoiced and which customers really do pay late. That costs little and shows where the delay is.
 
-The rule itself is worth keeping on file. This is how it would work.
+The rule is worth keeping on file. This is how it would work.
 
 [![Orders that meet all four conditions are approved at once, and the rest wait for a person with a one-day limit](process/to-be-approval.png)](process/to-be.png)
 
@@ -81,6 +101,7 @@ The rule itself is worth keeping on file. This is how it would work.
 
 | Document | What it answers |
 |---|---|
+| [Case study](portfolio/case-study.md) | The whole project on one page |
 | [Business case](business-documents/1-business-case.md) | Why it matters, and what decision is needed |
 | [Stakeholders](business-documents/2-stakeholders.md) | Who is affected and who is responsible |
 | [Requirements](business-documents/3-requirements.md) | What the solution must do |
@@ -88,8 +109,8 @@ The rule itself is worth keeping on file. This is how it would work.
 | [Options and recommendation](business-documents/5-options-and-recommendation.md) | The choices compared |
 | [Testing, risks and open questions](business-documents/6-testing-risks-and-open-questions.md) | What was checked, and what is still unknown |
 
-For the method, data and Power BI report, see the [technical guide](docs/technical_guide.md).
+For the method, data and [Power BI report](powerbi/screenshots/page2.png), see the [technical guide](docs/technical_guide.md). The [testing folder](testing/README.md) lists every test and every mistake found.
 
 ## What to keep in mind
 
-No real company has reviewed this work. The model rests on my assumptions, and I had already seen how today's process performs when I set the two tests. The real records cover one city, which may pay better than a private customer and seems to set its own due dates. Measured against a plain 30 days, about one invoice in four was late, so late payment can't be ruled out. The records can't test the rule itself either. The [testing document](business-documents/6-testing-risks-and-open-questions.md) has the rest.
+No real company has reviewed or used this work. The model rests on my assumptions, and I had already seen how today's process performs when I set the two tests. The real records cover one city, which may pay better than a private customer and seems to set its own due dates. Measured against a plain 30 days, about one invoice in four was late, so late payment can't be ruled out. The [testing document](business-documents/6-testing-risks-and-open-questions.md) has the rest.

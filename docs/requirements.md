@@ -34,7 +34,7 @@ O2C = order received to paid.
 | Shipment | Credit-limit setting |
 | Invoicing | Collections calls |
 | Payment | Live ERP integration |
-| Exceptions | Building the Power Automate flow |
+| Exceptions | Building the Power Automate flow (a local prototype was added later, section 16) |
 
 ## 5. Proposed approval rule
 
@@ -56,7 +56,7 @@ The 2,500 threshold is an assumption. The H3 guardrail in section 9 checks it.
 
 ## 6. Stakeholders and RACI
 
-Roles only. Proposed; no role has agreed to it.
+Roles only. Proposed; no role has agreed to it. The Order Desk, which reviews unflagged orders, is an operational role and is not in the table.
 
 | Activity | Finance Controller | Credit Controller | Sales Manager | Warehouse Lead | AR Clerk | Business Analyst |
 |---|---|---|---|---|---|---|
@@ -148,9 +148,9 @@ Populations:
 - KPI-03 denominator: all orders received, including duplicates.
 - KPI-04 "later exception": any exception first recorded after approval (for example a price or quantity dispute, or a credit hold).
 
-## 9. Pre-registered test
+## 9. Pass marks
 
-Fixed before the new dataset was generated. Results of an archived first version were already known: about a 1.8-day cut.
+Fixed before the new process was run, but after a first look at today's results (see the decision log). Results of an archived first version were also known: about a 1.8-day cut.
 
 Same orders in both states: orders fully paid in both states, excluding rejected duplicates. Mean across 30 random seeds. H1 and H3 use the medium scenario (US-10).
 
@@ -185,12 +185,13 @@ No public dataset found that covers the full wholesale chain, so this project us
 | Risk | R-01 | Circularity: synthetic data could make the new process win by construction. Mitigation: TO-BE must be able to lose through SLA breaches, missed exceptions, rework, and savings absorbed by shipping cut-offs or payment runs. |
 | Risk | R-02 | The 2,500 threshold may not fit real customers. Mitigation: H3 guardrail. |
 | Risk | R-03 | Savings rest on assumed inputs; no public benchmark for approval time or error rates. |
+| Risk | R-04 | CR-01 hold: a person wrongly clears a real duplicate, or the hold delays a genuine repeat order. The hold guarantees a recorded decision, not a correct one. Mitigation: the decision, the named person and the reason are logged, and a hold open past 1 working day goes to the Finance Controller. |
 | Assumption | A-01 | The 37-60 day DSO range is directional only. |
 | Assumption | A-02 | Some exception flags are known at order entry. Some exceptions surface only after approval. Some orders lack credit data. |
 | Assumption | A-03 | A duplicate means the same customer, PO number and value. |
 | Issue | I-01 | No real stakeholder has reviewed the rule. UAT is not signed off. |
 | Issue | I-02 | Archived first version: improvement built into its assumptions. Not evidence. |
-| Dependency | D-01 | The Power Automate flow is not built. The rule is designed only. |
+| Dependency | D-01 | A local Power Automate prototype now exists (section 16). The connected design is still not built. The rule is designed only. |
 | Dependency | D-02 | Requirements need Finance Controller approval (sponsor). Not given yet. |
 
 ## 12. Decision log
@@ -209,6 +210,9 @@ No public dataset found that covers the full wholesale chain, so this project us
 | 2026-12-09 | Break-even analysis added | Exploratory; does not change the pre-registered verdict |
 | 2026-12-10 | dup_catch_rate 0.95 means 1 of 34 duplicates in the published dataset is missed (33 rejected, 0 undecided). AC-08 is therefore reported as partial; parameter kept frozen | The modelled reviewer misses some duplicates; they proceed as normal orders and could be billed twice. They are still manual-queued, never auto-approved |
 | 2026-12-10 | After the model's verdict, results were checked against City of Los Angeles open data (6,981 invoices). Late payment was not confirmed as the main delay, so the advice changed: look at the company's own records first. The pre-set thresholds and verdict are unchanged | Real-records check; method and limits in ../real-data-check/notes.md |
+| 2026-12-10 | Add change request CR-01, a duplicate hold (section 15), as a later improvement kept apart from the original test | The original process releases a duplicate the reviewer overlooks. The original results and the do-not-pilot advice are unchanged |
+| 2026-12-10 | CR-02 brings a local Power Automate Desktop prototype into scope (it was out of scope in section 4) | Owner's request. Local only; no connected build |
+| 2026-12-10 | CR-03 adds a secondary business case. Its assumptions were fixed (financial-analysis/assumptions.csv) before the calculation ran | Stops tuning after results. The original do-not-pilot finding is unchanged |
 
 Threshold exceptions logged here: none.
 
@@ -232,3 +236,78 @@ Threshold exceptions logged here: none.
 - **RACI:** Responsible, Accountable, Consulted, Informed.
 - **RAID:** risks, assumptions, issues, dependencies.
 - **AR aging:** open receivables grouped by days past due.
+
+## 15. Change request CR-01: duplicate hold
+
+Status: built and tested. Not approved by any stakeholder. This is a later improvement, separate from the original test in section 9. It does not change those results or the advice not to pilot.
+
+**Why.** The original process sends every duplicate to manual review, but a reviewer is assumed to overlook 5% of them, and an overlooked duplicate is released like any other order. In the published data that is 1 of 34 duplicates; across 30 seeds it is 51 of 1,106 (AC-08, partial). The hold makes a release impossible without a recorded decision.
+
+**Match key.** Unchanged from A-03: same customer, PO number and value as an earlier-received order (on a tie, the lower order id). Spaces and letter case on ids are ignored, and values are compared as exact two-decimal amounts. No fuzzy matching.
+
+| ID | Requirement | Test |
+|---|---|---|
+| DH-01 | Every suspected duplicate gets the status Duplicate investigation and cannot be released. The original order keeps its status. | duplicate-control/test_hold.py |
+| DH-02 | Only a complete decision ends the hold: a verdict (Confirmed duplicate or Not a duplicate), a reason, a named person (never SYSTEM-AUTO) and a time not before the order was received. An incomplete or unknown decision is ignored and the reason logged. Contradictory decisions leave the order held. | duplicate-control/test_hold.py |
+| DH-03 | A confirmed duplicate is Rejected after review and is never released. | duplicate-control/test_hold.py |
+| DH-04 | An order cleared as not a duplicate goes to Pending review, never to auto-approval. | duplicate-control/test_hold.py |
+| DH-05 | A manual approval cannot release an order with an unresolved hold, or a confirmed duplicate. | duplicate-control/test_hold.py |
+| DH-06 | An order whose number, customer, PO number, value or order time is missing, invalid or repeated is On hold. Values finer than a cent are invalid, not rounded. It cannot be cleared as not a duplicate. | duplicate-control/test_hold.py |
+| DH-07 | Time never releases a held order. After 1 working day the hold goes to the Finance Controller and stays in place. | duplicate-control/test_hold.py |
+| DH-08 | Running twice on the same input gives the same result, and the input files are never changed. | duplicate-control/test_hold.py |
+
+**Who decides.** The Order Desk; the Credit Controller if the order is also flagged (existing rule). See [approval rules](../process/approval-rules.md), section 8.
+
+**Limits.**
+- The hold guarantees a recorded decision, not a correct one. A person can still wrongly clear a duplicate, so this is "0 released without a recorded decision", not "51 becomes 0 errors". That zero is by design: it shows the block works, not how people would decide.
+- A typo in the PO number, a changed value or a split order is not matched. Every duplicate in the synthetic data is an exact copy, so full matching is expected by construction and says nothing about real data.
+- No decisions were invented for the published data: all 34 duplicates stay in Duplicate investigation.
+- Not reviewed by any stakeholder. The company and its people are fictional.
+
+## 16. Change request CR-02: Power Automate prototype
+
+Status: built and run locally on made-up orders; not approved by any stakeholder. It is not deployed and is not connected to any live system. It does not change the original results in section 9 or the advice not to pilot. It claims no time or cost savings.
+
+**Controls added after review.** A held duplicate stays held even if its row is edited, and an approval dated before the duplicate was cleared does not count. An order held for bad data goes to a person once corrected, and needs a new approval. Each order is also compared with every order already approved.
+
+**What it is.** A local prototype of the approval rule in Power Automate Desktop, with Excel files for orders, decisions and results. It runs on one PC. Section 4 had building the flow out of scope; CR-02 brings this local version in. The connected design in section 7 of the [approval rules](../process/approval-rules.md) is still not built.
+
+| ID | Requirement | Evidence |
+|---|---|---|
+| PA-01 | Auto-approve only a valid order of 2,500.00 or less, not flagged, with credit data, not a suspected duplicate | [test results](../automation/test_results.md), PAD-001, PAD-002 |
+| PA-02 | Any other valid order goes to Pending review with every matching reason and the responsible role | test results, PAD-003 to PAD-005, PAD-016 |
+| PA-03 | A suspected duplicate goes to Duplicate investigation and obeys DH-01 to DH-07 | test results, PAD-006, PAD-027, PAD-036 |
+| PA-04 | Invalid or incomplete data goes On hold and is never approved | test results, PAD-013 to PAD-015, PAD-021 to PAD-028 |
+| PA-05 | A complete manual decision gives Approved after review or Rejected after review | test results, PAD-008, PAD-010, PAD-017, PAD-018 |
+| PA-06 | A manual decision cannot bypass an unresolved duplicate or bad data. | test results, PAD-020, PAD-022, PAD-029, PAD-031 |
+| PA-07 | Running twice on the same input changes no decision and adds no approval | test results, repeat-run row |
+| PA-08 | Every status change is logged with time, reason and role | [check script](../automation/check_results.py) compares the latest audit row for each order with its result |
+| PA-09 | Each run writes a summary | [check script](../automation/check_results.py) compares the summary with the results |
+| PA-10 | The input file is never changed; an unexpected error saves nothing | test results, forced-error test |
+
+**Limits.**
+- Built and run on 40 made-up orders on one PC. Not tested with the files open in Excel, on other PCs, or on real data.
+- The 1-working-day escalation in DH-07 is not built. A desktop flow runs only when started.
+- If an order number is missing or repeated, fixing it makes the flow treat the order as new.
+- Rows must be in the order received. The flow cannot undo a decision, and edits after a final decision are not checked again.
+- The orders file must keep every past order, and order numbers must never be reused.
+- Names, roles and times are typed in and not verified.
+- Duplicates match only on exact customer, PO number and value, so typos and split orders are missed.
+- Not reviewed or approved by any stakeholder. The company and its people are fictional.
+
+How to run it, and the decision table, are in [automation/README.md](../automation/README.md).
+
+## 17. Change request CR-03: secondary business case
+
+Status: built and run on made-up data; not approved by any stakeholder. It does not change the original results in section 9 or the advice not to pilot.
+
+| ID | Requirement | Test |
+|---|---|---|
+| FC-01 | Every assumption is configurable in financial-analysis/assumptions.csv with a label and source | test_assumptions_have_three_scenarios_and_valid_labels, test_negative_or_missing_inputs_raise |
+| FC-02 | Three scenarios (conservative, base, optimistic), each with sensitivity and break-even | test_hand_worked_metrics, test_break_even_hand_worked, test_break_even_not_reachable_cases |
+| FC-03 | Released hours are capacity valued at the share put to use, not payroll savings | test_hand_worked_metrics, test_39_minutes_reproduces_money_case_medium_row |
+| FC-04 | One-time cash is shown on its own line and never enters net benefit, ROI or payback | test_one_time_cash_never_in_net_benefit_roi_or_three_year, test_outputs_labels_and_cash_on_its_own_line |
+| FC-05 | Edge cases: net benefit of zero or less gives "not recoverable"; zero implementation cost gives ROI "undefined" and a flag; negative or missing inputs raise an error | test_net_benefit_zero_or_negative_not_recoverable, test_zero_implementation_cost_roi_undefined_and_flagged, test_negative_or_missing_inputs_raise |
+| FC-06 | The original do-not-pilot finding stays on top of the case; outputs are repeatable | financial-analysis/README.md opening section; test_deterministic_and_lf |
+
+Tests are in [financial-analysis/test_business_case.py](../financial-analysis/test_business_case.py). Method and results are in [financial-analysis/README.md](../financial-analysis/README.md).

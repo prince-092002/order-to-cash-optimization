@@ -1,0 +1,18 @@
+group,input,setting,value,net_benefit,payback_months,three_year_total
+one_at_a_time,review_minutes_median,conservative,10,-4469.67,not recoverable,-35561.74
+one_at_a_time,review_minutes_median,optimistic,39,12129.84,21.92,14236.80
+one_at_a_time,benefit_realization_rate,conservative,0.25,-4144.40,not recoverable,-34585.91
+one_at_a_time,benefit_realization_rate,optimistic,0.75,6314.63,42.10,-3208.83
+one_at_a_time,build_hours,conservative,400,1085.12,401.80,-33078.17
+one_at_a_time,build_hours,optimistic,120,1085.12,127.36,-8261.77
+one_at_a_time,staff_training_hours,conservative,40,1085.12,251.48,-19485.05
+one_at_a_time,staff_training_hours,optimistic,16,1085.12,241.73,-18603.53
+one_at_a_time,support_hours_per_year,conservative,120,-2460.08,not recoverable,-29532.97
+one_at_a_time,support_hours_per_year,optimistic,40,4630.32,57.41,-8261.77
+one_at_a_time,unattended_licences,conservative,1,1085.12,244.98,-18897.37
+one_at_a_time,unattended_licences,optimistic,0,2885.12,92.14,-13497.37
+review_time,review_minutes_median,base,10,-4469.67,not recoverable,-35561.74
+review_time,review_minutes_median,base,20,1085.12,244.98,-18897.37
+review_time,review_minutes_median,base,30,6706.21,39.64,-2034.09
+review_time,review_minutes_median,base,39,12129.84,21.92,14236.80
+review_time,review_minutes_median,base,44,16447.41,16.16,27189.50

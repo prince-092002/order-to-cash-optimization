@@ -1,0 +1,52 @@
+logged_ts,run_id,order_id,old_status,new_status,reason,role
+2026-12-11 00:07:36,RUN-20261211-000725,PAD-001,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:37,RUN-20261211-000725,PAD-002,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:37,RUN-20261211-000725,PAD-003,,Pending review,VALUE_OVER_LIMIT,Order Desk
+2026-12-11 00:07:37,RUN-20261211-000725,PAD-004,,Pending review,FLAGGED,Credit Controller
+2026-12-11 00:07:37,RUN-20261211-000725,PAD-005,,Pending review,NO_CREDIT_DATA,Order Desk
+2026-12-11 00:07:38,RUN-20261211-000725,PAD-006,,Duplicate investigation,DUPLICATE,Order Desk
+2026-12-11 00:07:38,RUN-20261211-000725,PAD-007,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:38,RUN-20261211-000725,PAD-008,,Rejected after review,Confirmed duplicate,Order Desk
+2026-12-11 00:07:38,RUN-20261211-000725,PAD-009,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:39,RUN-20261211-000725,PAD-010,,Approved after review,Approved by Order Desk 1: Customer confirmed second order,Order Desk
+2026-12-11 00:07:39,RUN-20261211-000725,PAD-011,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:39,RUN-20261211-000725,PAD-012,,Pending review,DUPLICATE,Order Desk
+2026-12-11 00:07:39,RUN-20261211-000725,PAD-013,,On hold,INVALID_DATA: bad value,Order Desk
+2026-12-11 00:07:40,RUN-20261211-000725,PAD-014,,On hold,INVALID_DATA: bad value,Order Desk
+2026-12-11 00:07:40,RUN-20261211-000725,PAD-015,,On hold,INVALID_DATA: bad value,Order Desk
+2026-12-11 00:07:40,RUN-20261211-000725,PAD-016,,Pending review,VALUE_OVER_LIMIT; FLAGGED; NO_CREDIT_DATA,Credit Controller
+2026-12-11 00:07:40,RUN-20261211-000725,PAD-017,,Approved after review,Approved by Credit Controller 1: Credit terms confirmed,Order Desk
+2026-12-11 00:07:41,RUN-20261211-000725,PAD-018,,Rejected after review,Rejected by Credit Controller 1: Over agreed limit,Order Desk
+2026-12-11 00:07:41,RUN-20261211-000725,PAD-019,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:41,RUN-20261211-000725,PAD-020,,Duplicate investigation,DUPLICATE | decision refused: duplicate not resolved,Order Desk
+2026-12-11 00:07:41,RUN-20261211-000725,PAD-021 (row 22),,On hold,INVALID_DATA: order id repeated,Order Desk
+2026-12-11 00:07:42,RUN-20261211-000725,PAD-021 (row 23),,On hold,INVALID_DATA: order id repeated,Order Desk
+2026-12-11 00:07:42,RUN-20261211-000725,ROW-24,,On hold,INVALID_DATA: order id missing,Order Desk
+2026-12-11 00:07:42,RUN-20261211-000725,PAD-022,,On hold,INVALID_DATA: customer missing | decision refused: fix the data first,Order Desk
+2026-12-11 00:07:42,RUN-20261211-000725,PAD-023,,On hold,INVALID_DATA: PO missing,Order Desk
+2026-12-11 00:07:43,RUN-20261211-000725,PAD-024,,On hold,INVALID_DATA: bad time,Order Desk
+2026-12-11 00:07:43,RUN-20261211-000725,PAD-025,,On hold,INVALID_DATA: time out of sequence,Order Desk
+2026-12-11 00:07:43,RUN-20261211-000725,PAD-026,,On hold,INVALID_DATA: bad flag,Order Desk
+2026-12-11 00:07:43,RUN-20261211-000725,PAD-027,,Duplicate investigation,DUPLICATE,Order Desk
+2026-12-11 00:07:44,RUN-20261211-000725,PAD-028,,On hold,INVALID_DATA: bad value,Order Desk
+2026-12-11 00:07:44,RUN-20261211-000725,PAD-029,,Pending review,VALUE_OVER_LIMIT | decision refused: contradictory,Order Desk
+2026-12-11 00:07:44,RUN-20261211-000725,PAD-030,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:45,RUN-20261211-000725,PAD-031,,Duplicate investigation,DUPLICATE | decision refused: contradictory,Order Desk
+2026-12-11 00:07:45,RUN-20261211-000725,PAD-032,,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk
+2026-12-11 00:07:45,RUN-20261211-000725,PAD-033,,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk
+2026-12-11 00:07:45,RUN-20261211-000725,PAD-034,,Pending review,VALUE_OVER_LIMIT | decision ignored: incomplete,Order Desk
+2026-12-11 00:07:46,RUN-20261211-000725,PAD-035,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:46,RUN-20261211-000725,PAD-036,,Duplicate investigation,DUPLICATE,Order Desk
+2026-12-11 00:07:46,RUN-20261211-000725,PAD-037,,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:07:46,RUN-20261211-000725,PAD-038,,Duplicate investigation,FLAGGED; DUPLICATE,Credit Controller
+2026-12-11 00:09:51,RUN-20261211-000942,PAD-003,Pending review,Approved after review,Approved by Order Desk 1: Budget confirmed,Order Desk
+2026-12-11 00:09:51,RUN-20261211-000942,PAD-006,Duplicate investigation,Rejected after review,Confirmed duplicate,Order Desk
+2026-12-11 00:09:52,RUN-20261211-000942,PAD-012,Pending review,Rejected after review,Rejected by Order Desk 1: No longer needed,Order Desk
+2026-12-11 00:09:52,RUN-20261211-000942,PAD-013,On hold,Auto-approved,All four conditions met,SYSTEM-AUTO
+2026-12-11 00:09:52,RUN-20261211-000942,PAD-020,Duplicate investigation,Pending review,DUPLICATE | decision refused: approved before the duplicate was resolved,Order Desk
+2026-12-11 00:09:53,RUN-20261211-000942,PAD-038,Duplicate investigation,Pending review,FLAGGED; DUPLICATE,Credit Controller
+2026-12-11 00:10:53,RUN-20261211-001038,PAD-020,Pending review,Approved after review,Approved by Order Desk 1: Confirmed after the check,Order Desk
+2026-12-11 00:10:54,RUN-20261211-001038,PAD-027,Duplicate investigation,On hold,INVALID_DATA: bad value; DUPLICATE,Order Desk
+2026-12-11 00:10:54,RUN-20261211-001038,PAD-036,Duplicate investigation,Duplicate investigation,DUPLICATE | decision refused: duplicate not resolved,Order Desk
+2026-12-11 00:10:55,RUN-20261211-001038,PAD-038,Pending review,Pending review,DUPLICATE,Order Desk
+2026-12-11 00:10:55,RUN-20261211-001038,PAD-039,,Auto-approved,All four conditions met,SYSTEM-AUTO

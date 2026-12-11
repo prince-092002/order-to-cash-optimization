@@ -1,0 +1,442 @@
+# Order approval flow (Power Automate Desktop). Paste into an empty flow with Power Fx switched off.
+# Reads orders.xlsx, decides each order, writes results.xlsx. Nothing is saved if anything goes wrong.
+SET Folder TO $'''C:\\o2c_automation'''
+SET MissingWords TO $'''||NAN|NONE|NULL|N/A|NAT|'''
+SET Failed TO False
+SET Auto TO 0
+SET Pending TO 0
+SET Approved TO 0
+SET Rejected TO 0
+SET OnHold TO 0
+SET Duplicates TO 0
+SET Skipped TO 0
+DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> StartTime
+Text.ConvertDateTimeToText.FromCustomDateTime CustomFormat: $'''yyyy-MM-dd HH:mm:ss''' DateTime: StartTime Result=> StartText
+Text.ConvertDateTimeToText.FromCustomDateTime CustomFormat: $'''yyyyMMdd-HHmmss''' DateTime: StartTime Result=> RunStamp
+SET RunId TO $'''RUN-%RunStamp%'''
+Text.ConvertTextToDateTime.ToDateTimeCustomFormat Text: $'''1900-01-01 00:00''' CustomFormat: $'''yyyy-MM-dd HH:mm''' DateTime=> LatestTime
+Excel.LaunchExcel.LaunchAndOpen Path: $'''%Folder%\\orders.xlsx''' Visible: True ReadOnly: True LoadAddInsAndMacros: False Instance=> InputBook
+Excel.LaunchExcel.LaunchAndOpen Path: $'''%Folder%\\results.xlsx''' Visible: True ReadOnly: False LoadAddInsAndMacros: False Instance=> OutputBook
+BLOCK 'Process orders'
+ON BLOCK ERROR all
+    SET Failed TO True
+END
+    # Read the orders, the manual decisions and any earlier results
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: InputBook Name: $'''Orders'''
+    Excel.ReadFromExcel.ReadAllCells FirstLineIsHeader: True GetCellContentsMode: Excel.GetCellContentsMode.TypedValues Instance: InputBook RangeValue=> Orders
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: InputBook Name: $'''Decisions'''
+    Excel.ReadFromExcel.ReadAllCells FirstLineIsHeader: True GetCellContentsMode: Excel.GetCellContentsMode.TypedValues Instance: InputBook RangeValue=> Decisions
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: OutputBook Name: $'''AuditLog'''
+    Excel.GetFirstFreeRowOnColumn Instance: OutputBook Column: $'''A''' FirstFreeRowOnColumn=> AuditRow
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: OutputBook Name: $'''Summary'''
+    Excel.GetFirstFreeRowOnColumn Instance: OutputBook Column: $'''A''' FirstFreeRowOnColumn=> SummaryRow
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: OutputBook Name: $'''Results'''
+    Excel.GetFirstFreeRowOnColumn Instance: OutputBook Column: $'''A''' FirstFreeRowOnColumn=> NextResultRow
+    SET HasEarlier TO False
+    IF NextResultRow > 2 THEN
+        Excel.ReadFromExcel.ReadAllCells FirstLineIsHeader: True GetCellContentsMode: Excel.GetCellContentsMode.TypedValues Instance: OutputBook RangeValue=> Earlier
+        SET HasEarlier TO True
+    END
+    # Find order numbers used more than once
+    SET AllIds TO $'''|'''
+    SET RepeatedIds TO $'''|'''
+    LOOP FOREACH OrderRow IN Orders
+        Text.Trim Text: OrderRow['order_id'] TrimOption: Text.TrimOption.Both TrimmedText=> Id
+        IF IsNotEmpty(Id) THEN
+            IF Contains(AllIds, $'''|%Id%|''', False) THEN
+                SET RepeatedIds TO RepeatedIds + Id + $'''|'''
+            END
+            SET AllIds TO AllIds + Id + $'''|'''
+        END
+    END
+    # Note the customer, PO number and value of every order already approved in an earlier run
+    SET ApprovedKeys TO $'''|'''
+    IF HasEarlier = True THEN
+        LOOP FOREACH OrderRow IN Orders
+            Text.Trim Text: OrderRow['order_id'] TrimOption: Text.TrimOption.Both TrimmedText=> Id
+            SET WasApproved TO False
+            LOOP FOREACH EarlierItem IN Earlier
+                IF EarlierItem['order_id'] = Id THEN
+                    IF EarlierItem['status'] = $'''Auto-approved''' OR EarlierItem['status'] = $'''Approved after review''' THEN
+                        SET WasApproved TO True
+                    END
+                    EXIT LOOP
+                END
+            END
+            IF WasApproved = True THEN
+                Text.Trim Text: OrderRow['customer_id'] TrimOption: Text.TrimOption.Both TrimmedText=> Customer
+                Text.Trim Text: OrderRow['po_number'] TrimOption: Text.TrimOption.Both TrimmedText=> PoNumber
+                Text.Trim Text: OrderRow['order_value'] TrimOption: Text.TrimOption.Both TrimmedText=> ValueText
+                Text.ChangeCase Text: Customer NewCase: Text.CaseOption.UpperCase Result=> CustomerUpper
+                Text.ChangeCase Text: PoNumber NewCase: Text.CaseOption.UpperCase Result=> PoUpper
+                IF IsNotEmpty(ValueText) THEN
+                    Text.ParseText.RegexParseForFirstOccurrence StartingPosition: 0 Text: ValueText TextToFind: $'''^\\d+(\\.\\d{1,2})?''' IgnoreCase: False OccurrencePosition=> MatchPosition Match=> MatchText
+                    IF MatchText = ValueText THEN
+                        Text.ToNumber Text: ValueText Number=> Amount
+                        Text.FromNumber Number: Amount DecimalPlaces: 2 UseThousandsSeparator: False FormattedNumber=> AmountText
+                        SET ApprovedKeys TO ApprovedKeys + $'''|%CustomerUpper%~%PoUpper%~%AmountText%|'''
+                    END
+                END
+            END
+        END
+    END
+    # Decide each order
+    SET SeenKeys TO $'''|'''
+    SET RowNo TO 1
+    LOOP FOREACH OrderRow IN Orders
+        SET RowNo TO RowNo + 1
+        Text.Trim Text: OrderRow['order_id'] TrimOption: Text.TrimOption.Both TrimmedText=> Id
+        Text.Trim Text: OrderRow['customer_id'] TrimOption: Text.TrimOption.Both TrimmedText=> Customer
+        Text.Trim Text: OrderRow['po_number'] TrimOption: Text.TrimOption.Both TrimmedText=> PoNumber
+        Text.Trim Text: OrderRow['order_ts'] TrimOption: Text.TrimOption.Both TrimmedText=> TimeText
+        Text.Trim Text: OrderRow['order_value'] TrimOption: Text.TrimOption.Both TrimmedText=> ValueText
+        Text.Trim Text: OrderRow['credit_limit'] TrimOption: Text.TrimOption.Both TrimmedText=> CreditText
+        Text.Trim Text: OrderRow['entry_flag'] TrimOption: Text.TrimOption.Both TrimmedText=> EntryFlag
+        Text.ChangeCase Text: Id NewCase: Text.CaseOption.UpperCase Result=> IdUpper
+        Text.ChangeCase Text: Customer NewCase: Text.CaseOption.UpperCase Result=> CustomerUpper
+        Text.ChangeCase Text: PoNumber NewCase: Text.CaseOption.UpperCase Result=> PoUpper
+        SET OrderId TO Id
+        SET BadReason TO $''''''
+        SET Reason TO $''''''
+        SET Separator TO $''''''
+        SET Note TO $''''''
+        SET IsDuplicate TO False
+        # Order time
+        SET TimeOk TO False
+        SET OrderTime TO StartTime
+        IF IsNotEmpty(TimeText) THEN
+            Text.ParseText.RegexParseForFirstOccurrence StartingPosition: 0 Text: TimeText TextToFind: $'''^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}''' IgnoreCase: False OccurrencePosition=> MatchPosition Match=> MatchText
+            IF MatchText = TimeText THEN
+                SET TimeOk TO True
+                Text.ConvertTextToDateTime.ToDateTimeCustomFormat Text: TimeText CustomFormat: $'''yyyy-MM-dd HH:mm''' DateTime=> OrderTime
+                ON ERROR
+                    SET TimeOk TO False
+                END
+            END
+        END
+        # Order value
+        SET ValueOk TO False
+        SET Amount TO 0
+        IF IsNotEmpty(ValueText) THEN
+            Text.ParseText.RegexParseForFirstOccurrence StartingPosition: 0 Text: ValueText TextToFind: $'''^\\d+(\\.\\d{1,2})?''' IgnoreCase: False OccurrencePosition=> MatchPosition Match=> MatchText
+            IF MatchText = ValueText THEN
+                Text.ToNumber Text: ValueText Number=> Amount
+                IF Amount > 0 THEN
+                    SET ValueOk TO True
+                END
+            END
+        END
+        # Step 1: is the order complete and valid? The first failing check is reported
+        IF Contains(MissingWords, $'''|%IdUpper%|''', False) THEN
+            SET OrderId TO $'''ROW-%RowNo%'''
+            SET BadReason TO $'''order id missing'''
+        ELSE IF Contains(RepeatedIds, $'''|%Id%|''', False) THEN
+            SET OrderId TO $'''%Id% (row %RowNo%)'''
+            SET BadReason TO $'''order id repeated'''
+        ELSE IF Contains(MissingWords, $'''|%CustomerUpper%|''', False) THEN
+            SET BadReason TO $'''customer missing'''
+        ELSE IF Contains(MissingWords, $'''|%PoUpper%|''', False) THEN
+            SET BadReason TO $'''PO missing'''
+        ELSE IF ValueOk = False THEN
+            SET BadReason TO $'''bad value'''
+        ELSE IF TimeOk = False THEN
+            SET BadReason TO $'''bad time'''
+        ELSE IF OrderTime < LatestTime THEN
+            SET BadReason TO $'''time out of sequence'''
+        ELSE IF EntryFlag <> $'''Y''' AND EntryFlag <> $'''N''' THEN
+            SET BadReason TO $'''bad flag'''
+        END
+        # Step 2: same customer, PO number and value as an earlier row, or as any order already approved?
+        IF ValueOk = True THEN
+            IF NotContains(MissingWords, $'''|%CustomerUpper%|''', False) THEN
+                IF NotContains(MissingWords, $'''|%PoUpper%|''', False) THEN
+                    Text.FromNumber Number: Amount DecimalPlaces: 2 UseThousandsSeparator: False FormattedNumber=> AmountText
+                    SET OrderKey TO $'''|%CustomerUpper%~%PoUpper%~%AmountText%|'''
+                    IF Contains(SeenKeys, OrderKey, False) THEN
+                        SET IsDuplicate TO True
+                    END
+                    IF Contains(ApprovedKeys, OrderKey, False) THEN
+                        SET IsDuplicate TO True
+                    END
+                    SET SeenKeys TO SeenKeys + OrderKey
+                END
+            END
+        END
+        IF TimeOk = True THEN
+            IF OrderTime > LatestTime THEN
+                SET LatestTime TO OrderTime
+            END
+        END
+        # Earlier result for this order, if any
+        SET OldStatus TO $''''''
+        SET OldReason TO $''''''
+        SET OldRow TO 0
+        SET OldUpdated TO StartTime
+        IF HasEarlier = True THEN
+            SET EarlierRow TO 1
+            LOOP FOREACH EarlierItem IN Earlier
+                SET EarlierRow TO EarlierRow + 1
+                IF EarlierItem['order_id'] = OrderId THEN
+                    SET OldStatus TO EarlierItem['status']
+                    SET OldReason TO EarlierItem['reason']
+                    SET OldUpdated TO EarlierItem['updated_ts']
+                    SET OldRow TO EarlierRow
+                    EXIT LOOP
+                END
+            END
+        END
+        # Once held as a duplicate, always treated as one until a person decides, even if the row was edited
+        SET WasDuplicate TO False
+        IF Contains(OldReason, $'''DUPLICATE''', False) THEN
+            SET WasDuplicate TO True
+            SET IsDuplicate TO True
+        END
+        # An order once held for bad data always needs a person, even after it is corrected
+        SET WasHeld TO False
+        IF OldStatus = $'''On hold''' THEN
+            SET WasHeld TO True
+        ELSE IF Contains(OldReason, $'''DATA_CORRECTED''', False) THEN
+            SET WasHeld TO True
+        END
+        # Step 3: apply the four conditions
+        SET Role TO $'''Order Desk'''
+        IF IsNotEmpty(BadReason) THEN
+            SET Status TO $'''On hold'''
+            SET Reason TO $'''INVALID_DATA: %BadReason%'''
+            IF WasDuplicate = True THEN
+                SET Reason TO Reason + $'''; DUPLICATE'''
+            END
+        ELSE
+            IF Amount > 2500 THEN
+                SET Reason TO $'''VALUE_OVER_LIMIT'''
+                SET Separator TO $'''; '''
+            END
+            IF EntryFlag = $'''Y''' THEN
+                SET Role TO $'''Credit Controller'''
+                SET Reason TO Reason + Separator + $'''FLAGGED'''
+                SET Separator TO $'''; '''
+            END
+            SET CreditOk TO False
+            IF IsNotEmpty(CreditText) THEN
+                Text.ParseText.RegexParseForFirstOccurrence StartingPosition: 0 Text: CreditText TextToFind: $'''^\\d+(\\.\\d{1,2})?''' IgnoreCase: False OccurrencePosition=> MatchPosition Match=> MatchText
+                IF MatchText = CreditText THEN
+                    SET CreditOk TO True
+                END
+            END
+            IF CreditOk = False THEN
+                SET Reason TO Reason + Separator + $'''NO_CREDIT_DATA'''
+                SET Separator TO $'''; '''
+            END
+            IF WasHeld = True THEN
+                SET Reason TO Reason + Separator + $'''DATA_CORRECTED'''
+                SET Separator TO $'''; '''
+            END
+            IF IsDuplicate = True THEN
+                SET Reason TO Reason + Separator + $'''DUPLICATE'''
+                SET Status TO $'''Duplicate investigation'''
+            ELSE IF IsEmpty(Reason) THEN
+                SET Status TO $'''Auto-approved'''
+                SET Reason TO $'''All four conditions met'''
+                SET Role TO $'''SYSTEM-AUTO'''
+            ELSE
+                SET Status TO $'''Pending review'''
+            END
+        END
+        IF OldStatus = $'''Auto-approved''' OR OldStatus = $'''Approved after review''' OR OldStatus = $'''Rejected after review''' THEN
+            # A final decision is never changed or repeated
+            SET Status TO OldStatus
+            SET Skipped TO Skipped + 1
+        ELSE
+            # Step 4: manual decisions
+            IF Status <> $'''Auto-approved''' AND OrderId <> $'''ROW-%RowNo%''' THEN
+                SET AnyRow TO False
+                SET AnyGood TO False
+                SET HasApprove TO False
+                SET HasReject TO False
+                SET HasConfirmed TO False
+                SET HasCleared TO False
+                LOOP FOREACH DecisionRow IN Decisions
+                    Text.Trim Text: DecisionRow['order_id'] TrimOption: Text.TrimOption.Both TrimmedText=> DecisionId
+                    IF DecisionId = Id THEN
+                        SET AnyRow TO True
+                        SET Good TO True
+                        Text.Trim Text: DecisionRow['decision'] TrimOption: Text.TrimOption.Both TrimmedText=> DecisionKind
+                        Text.Trim Text: DecisionRow['reason'] TrimOption: Text.TrimOption.Both TrimmedText=> DecisionReason
+                        Text.Trim Text: DecisionRow['decided_by'] TrimOption: Text.TrimOption.Both TrimmedText=> DecidedBy
+                        Text.Trim Text: DecisionRow['decided_ts'] TrimOption: Text.TrimOption.Both TrimmedText=> DecidedText
+                        Text.ChangeCase Text: DecisionReason NewCase: Text.CaseOption.UpperCase Result=> ReasonUpper
+                        Text.ChangeCase Text: DecidedBy NewCase: Text.CaseOption.UpperCase Result=> ByUpper
+                        IF NotContains($'''|Approve|Reject|Confirmed duplicate|Not a duplicate|''', $'''|%DecisionKind%|''', False) THEN
+                            SET Good TO False
+                        END
+                        IF Contains(MissingWords, $'''|%ReasonUpper%|''', False) THEN
+                            SET Good TO False
+                        END
+                        IF Contains(MissingWords, $'''|%ByUpper%|''', False) THEN
+                            SET Good TO False
+                        END
+                        IF Contains($'''|SYSTEM-AUTO|SYSTEM_AUTO|SYSTEM AUTO|''', $'''|%ByUpper%|''', False) THEN
+                            SET Good TO False
+                        END
+                        SET DecisionTimeOk TO False
+                        SET DecidedTime TO StartTime
+                        IF IsNotEmpty(DecidedText) THEN
+                            Text.ParseText.RegexParseForFirstOccurrence StartingPosition: 0 Text: DecidedText TextToFind: $'''^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}''' IgnoreCase: False OccurrencePosition=> MatchPosition Match=> MatchText
+                            IF MatchText = DecidedText THEN
+                                SET DecisionTimeOk TO True
+                                Text.ConvertTextToDateTime.ToDateTimeCustomFormat Text: DecidedText CustomFormat: $'''yyyy-MM-dd HH:mm''' DateTime=> DecidedTime
+                                ON ERROR
+                                    SET DecisionTimeOk TO False
+                                END
+                            END
+                        END
+                        IF DecisionTimeOk = False THEN
+                            SET Good TO False
+                        ELSE IF TimeOk = True AND DecidedTime < OrderTime THEN
+                            SET Good TO False
+                        END
+                        IF Good = True THEN
+                            SET AnyGood TO True
+                            IF DecisionKind = $'''Confirmed duplicate''' THEN
+                                SET HasConfirmed TO True
+                            ELSE IF DecisionKind = $'''Not a duplicate''' THEN
+                                IF HasCleared = False THEN
+                                    SET ClearedTime TO DecidedTime
+                                ELSE IF DecidedTime > ClearedTime THEN
+                                    SET ClearedTime TO DecidedTime
+                                END
+                                SET HasCleared TO True
+                            ELSE IF DecisionKind = $'''Approve''' THEN
+                                SET NewerApprove TO False
+                                IF HasApprove = False THEN
+                                    SET NewerApprove TO True
+                                ELSE IF DecidedTime > ApproveTime THEN
+                                    SET NewerApprove TO True
+                                END
+                                IF NewerApprove = True THEN
+                                    SET ApproveTime TO DecidedTime
+                                    SET ApproveText TO $'''Approved by %DecidedBy%: %DecisionReason%'''
+                                END
+                                SET HasApprove TO True
+                            ELSE
+                                IF HasReject = False THEN
+                                    SET RejectText TO $'''Rejected by %DecidedBy%: %DecisionReason%'''
+                                END
+                                SET HasReject TO True
+                            END
+                        END
+                    END
+                END
+                IF AnyGood = False THEN
+                    IF AnyRow = True THEN
+                        SET Note TO $''' | decision ignored: incomplete'''
+                    END
+                ELSE IF Status = $'''On hold''' THEN
+                    SET Note TO $''' | decision refused: fix the data first'''
+                ELSE
+                    IF Status = $'''Duplicate investigation''' THEN
+                        IF HasConfirmed = True AND HasCleared = True THEN
+                            SET Note TO $''' | decision refused: contradictory'''
+                        ELSE IF HasConfirmed = True THEN
+                            SET Status TO $'''Rejected after review'''
+                            SET Reason TO $'''Confirmed duplicate'''
+                        ELSE IF HasCleared = True THEN
+                            SET Status TO $'''Pending review'''
+                            IF HasApprove = True THEN
+                                IF ApproveTime < ClearedTime THEN
+                                    SET HasApprove TO False
+                                    SET Note TO $''' | decision refused: approved before the duplicate was resolved'''
+                                END
+                            END
+                        ELSE
+                            SET Note TO $''' | decision refused: duplicate not resolved'''
+                        END
+                    END
+                    IF Status = $'''Pending review''' THEN
+                        IF WasHeld = True AND HasApprove = True THEN
+                            IF ApproveTime < OldUpdated THEN
+                                SET HasApprove TO False
+                                SET Note TO $''' | decision refused: approved before the data was fixed'''
+                            END
+                        END
+                        IF HasApprove = True AND HasReject = True THEN
+                            SET Note TO $''' | decision refused: contradictory'''
+                        ELSE IF HasApprove = True THEN
+                            SET Status TO $'''Approved after review'''
+                            SET Reason TO ApproveText
+                        ELSE IF HasReject = True THEN
+                            SET Status TO $'''Rejected after review'''
+                            SET Reason TO RejectText
+                            SET Note TO $''''''
+                        END
+                    END
+                END
+                SET Reason TO Reason + Note
+            END
+            # Step 5: write the result, and log it only if something changed
+            IF OldRow = 0 OR Status <> OldStatus OR Reason <> OldReason THEN
+                SET WriteRow TO OldRow
+                IF OldRow = 0 THEN
+                    SET WriteRow TO NextResultRow
+                    SET NextResultRow TO NextResultRow + 1
+                END
+                DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> NowTime
+                Text.ConvertDateTimeToText.FromCustomDateTime CustomFormat: $'''yyyy-MM-dd HH:mm:ss''' DateTime: NowTime Result=> NowText
+                Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: OutputBook Name: $'''Results'''
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: OrderId Column: $'''A''' Row: WriteRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Status Column: $'''B''' Row: WriteRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Reason Column: $'''C''' Row: WriteRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Role Column: $'''D''' Row: WriteRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: NowText Column: $'''E''' Row: WriteRow
+                Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: OutputBook Name: $'''AuditLog'''
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: NowText Column: $'''A''' Row: AuditRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: RunId Column: $'''B''' Row: AuditRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: OrderId Column: $'''C''' Row: AuditRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: OldStatus Column: $'''D''' Row: AuditRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Status Column: $'''E''' Row: AuditRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Reason Column: $'''F''' Row: AuditRow
+                Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Role Column: $'''G''' Row: AuditRow
+                SET AuditRow TO AuditRow + 1
+            END
+        END
+        # Count this order for the summary
+        SWITCH Status
+            CASE = $'''Auto-approved'''
+                SET Auto TO Auto + 1
+            CASE = $'''Pending review'''
+                SET Pending TO Pending + 1
+            CASE = $'''Approved after review'''
+                SET Approved TO Approved + 1
+            CASE = $'''Rejected after review'''
+                SET Rejected TO Rejected + 1
+            CASE = $'''On hold'''
+                SET OnHold TO OnHold + 1
+            DEFAULT
+                SET Duplicates TO Duplicates + 1
+        END
+    END
+    # Processing summary for this run
+    SET OrdersRead TO RowNo - 1
+    DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> EndTime
+    Text.ConvertDateTimeToText.FromCustomDateTime CustomFormat: $'''yyyy-MM-dd HH:mm:ss''' DateTime: EndTime Result=> EndText
+    Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: OutputBook Name: $'''Summary'''
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: RunId Column: $'''A''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: StartText Column: $'''B''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: EndText Column: $'''C''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: OrdersRead Column: $'''D''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Auto Column: $'''E''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Pending Column: $'''F''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Approved Column: $'''G''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Rejected Column: $'''H''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: OnHold Column: $'''I''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Duplicates Column: $'''J''' Row: SummaryRow
+    Excel.WriteToExcel.WriteCell Instance: OutputBook Value: Skipped Column: $'''K''' Row: SummaryRow
+    Excel.SaveExcel.Save Instance: OutputBook
+END
+Excel.CloseExcel.Close Instance: InputBook
+Excel.CloseExcel.Close Instance: OutputBook
+IF Failed = True THEN
+    Display.ShowMessageDialog.ShowMessage Icon: Display.Icon.ErrorIcon Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True Message: $'''The run stopped because of an error. Nothing was saved and no order was approved.''' Title: $'''Order approval''' ButtonPressed=> ButtonPressed
+ELSE
+    Display.ShowMessageDialog.ShowMessage Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True Message: $'''%RunId% finished. Orders read: %OrdersRead%. Auto-approved: %Auto%. Pending review: %Pending%. Approved after review: %Approved%. Rejected after review: %Rejected%. On hold: %OnHold%. Duplicate investigation: %Duplicates%. Already final, skipped: %Skipped%.''' Title: $'''Order approval''' ButtonPressed=> ButtonPressed
+END

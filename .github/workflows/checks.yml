@@ -1,0 +1,39 @@
+# Rebuilds the model and runs the Python tests.
+# It does not open Power BI or run the Power Automate flow; those are checked by hand.
+name: Python checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Rebuild every result
+        run: |
+          python run_all.py
+          python duplicate-control/hold.py
+          python financial-analysis/business_case.py
+      - name: Rebuilt results match the saved ones
+        run: python .github/compare_results.py
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Check that the tests notice broken code
+        run: |
+          python tests/mutation_check.py
+          python testing/mutation_check_model.py
+      - name: Check the saved Power Automate results against the expected answers (does not run the flow)
+        run: |
+          python automation/check_results.py --self-test
+          python automation/check_results.py automation/evidence/1-first-run

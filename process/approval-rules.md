@@ -1,6 +1,6 @@
 # Approval rules and Power Automate design
 
-Status: designed, not built. No real stakeholder has reviewed it. The 2,500.00 threshold is an assumption (requirements section 5, RAID R-02). Maps: [as-is.png](as-is.png), [to-be.png](to-be.png).
+Status: designed, not built. A simpler local version has been built, see [../automation/README.md](../automation/README.md); the connected design in section 7 is still not built. The local version uses different status names (requirements section 16), and checks the credit limit on the order instead of looking up the customer's. No real stakeholder has reviewed it. The 2,500.00 threshold is an assumption (requirements section 5, RAID R-02). Maps: [as-is.png](as-is.png), [to-be.png](to-be.png). Sections 1 to 7 are the original design; section 8 is a later improvement.
 
 ## 1. Decision table 1: route the order
 
@@ -80,7 +80,7 @@ One row per decision, in an `ApprovalLog` list:
 
 Also logged: each escalation, each rejection, and each exception that surfaces after approval. Every order that reaches approval has at least one row.
 
-## 7. Power Automate design (designed, not built)
+## 7. Power Automate design (designed, not built; a simpler local version exists in ../automation/README.md)
 
 Assumed stack: Orders and Customers as Dataverse tables or SharePoint lists, plus the Approvals connector. Names are placeholders.
 
@@ -113,3 +113,27 @@ Assumed stack: Orders and Customers as Dataverse tables or SharePoint lists, plu
 - If a lookup returns no customer row, treat it as NO_CREDIT_DATA.
 - If the Finance Controller does not answer, the flow keeps reminding (step 12). It does not auto-decide.
 - Use Configure run after on the log actions so a logging failure raises the same alert.
+
+## 8. Duplicate hold (later improvement, change request CR-01)
+
+Status: built and tested in `duplicate-control/`. Not approved by any stakeholder. It is separate from the original design above and from the original test. Map: [duplicate-hold.png](duplicate-hold.png).
+
+A suspected duplicate is held until a person records a decision. Time alone never releases it.
+
+**Who decides:** the Order Desk. If the order is also flagged, the Credit Controller (existing rule).
+
+**Statuses:** Duplicate investigation while the hold is open; Rejected after review or Pending review once decided; On hold when the order number, customer, PO number, value or order time is missing, invalid or repeated.
+
+| Situation | Result |
+|---|---|
+| Same customer, PO number and value as an earlier order | Duplicate investigation |
+| Order number, customer, PO number, value or order time missing, invalid or repeated | On hold; cannot be cleared as not a duplicate |
+| Decision: confirmed duplicate | Rejected after review |
+| Decision: not a duplicate | Pending review, never auto-approved |
+| Decision incomplete (no reason, no named person, or a time before the order was received) | Ignored, reason logged; the hold stays |
+| Two decisions that disagree | The hold stays |
+| No decision after 1 working day | Escalated to the Finance Controller; the hold stays |
+
+Escalation never releases an order. The Finance Controller also has to record a decision.
+
+The hold guarantees a recorded decision, not a correct one.
